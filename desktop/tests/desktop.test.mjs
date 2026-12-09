@@ -141,7 +141,7 @@ test("the desktop verifies, follows the chain and every attack is refused", { sk
 });
 
 test("the desktop's verifier copies match the repository's", async () => {
-  for (const name of ["identity.js", "verify.js", "keccak.js"]) {
+  for (const name of ["identity.js", "verify.js", "keccak.js", "transcript.js"]) {
     const here = await readFile(new URL(`../lib/${name}`, import.meta.url), "utf8");
     const root = await readFile(new URL(`../../verifier/${name}`, import.meta.url), "utf8");
     assert.equal(here, root, `${name} differs from verifier/${name}`);

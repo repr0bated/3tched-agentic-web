@@ -2,6 +2,7 @@
 // in this browser; every refusal is shown with its reason.
 import { AttackBench, ChainWatch, identityCard, loadIdentities } from "./desktop-core.js";
 import { WitnessStore } from "./lib/identity.js";
+import { makeTranscript, verifyTranscript } from "./lib/transcript.js";
 
 /** The desktop page. */
 class Desktop {
@@ -10,6 +11,7 @@ class Desktop {
     this.witness = new WitnessStore(localStorage);
     this.identities = [];
     this.lastSigned = null;
+    this.answers = [];
     this.engine = null;
     this.site = new URL(config.conversation.site, document.baseURI);
   }
@@ -107,6 +109,7 @@ class Desktop {
       return { ok: false, reason: spoken.reason };
     }
     this.lastSigned = { envelope: spoken.envelope, text: spoken.text };
+    this.answers.push(this.lastSigned);
     return { ok: true, text: spoken.text, seq: spoken.seq, principal: spoken.envelope.principal };
   }
 
@@ -152,6 +155,32 @@ class Desktop {
     Desktop.log("bench-log", `${result.case}: ${result.reason}`, result.refused ? "held" : "bad");
   }
 
+  /**
+   * Save every answer signed on this page as a transcript that verifies with no server.
+   * The transcript is checked here before it is offered.
+   */
+  async saveTranscript() {
+    const speaker = this.speaker();
+    if (!speaker || !this.answers.length) {
+      Desktop.log("chain-log", "Nothing signed on this page yet, so there is no transcript to save.", "bad");
+      return;
+    }
+    const described = await (await fetch(new URL("api/perspective", speaker.client.base), { cache: "no-store" })).json();
+    const transcript = makeTranscript(speaker.client.binding, described.events, this.answers);
+    const checked = await verifyTranscript(transcript);
+    if (!checked.ok) {
+      Desktop.log("chain-log", `Transcript not saved: ${checked.reason}`, "bad");
+      return;
+    }
+    const blob = new Blob([JSON.stringify(transcript, null, 2)], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${speaker.client.binding.principal}-transcript-${checked.head.seq}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+    Desktop.log("chain-log", `Saved a transcript of ${checked.answers.length} signed answers, verified to event ${checked.head.seq}`, "ok");
+  }
+
   /** Wire the attack bench buttons. */
   wireBench() {
     for (const button of document.querySelectorAll("#bench button[data-case]")) {
@@ -172,5 +201,6 @@ class Desktop {
 const config = await (await fetch(new URL("desktop.json", import.meta.url))).json();
 const desktop = new Desktop(config);
 desktop.wireBench();
+document.getElementById("save-transcript").addEventListener("click", () => desktop.saveTranscript());
 await desktop.loadIdentities();
 await desktop.loadConversation();

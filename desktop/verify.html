@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check a signed transcript</title>
+  <link rel="stylesheet" href="desktop.css">
+  <script type="module" src="verify-page.js"></script>
+</head>
+<body>
+  <header>
+    <p class="wordmark">3tched</p>
+    <h1>Check a signed transcript</h1>
+    <p class="lede">Works with no server: the binding, every chain link and every answer are checked in this browser.</p>
+  </header>
+  <main>
+    <section style="grid-column: 1 / -1">
+      <label for="transcript-file">Transcript file</label>
+      <input type="file" id="transcript-file" accept="application/json,.json">
+      <ol id="verify-log" class="log" aria-live="polite"></ol>
+    </section>
+  </main>
+</body>
+</html>
