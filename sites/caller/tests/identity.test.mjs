@@ -65,7 +65,7 @@ class IdentitySiteTest {
     assert.ok(instructions.includes("give its link from website_partners"));
     assert.deepEqual(loaded.network.getAgentSpec(loaded.network.findFrontMan()).tools, ["https://lab.agents.3tched.com/lab_desk"]);
     assert.deepEqual(loaded.manifest.allowed_peers, ["https://lab.agents.3tched.com"]);
-    // The lab's principal is pinned now; its perspective key is pinned at step 7.
+    // The lab's principal is pinned now; its perspective key is pinned at step 7 (tools/pin-peer.mjs).
     assert.equal(loaded.config.link_identities["https://lab.agents.3tched.com/lab_desk"].principal, "lab");
     assert.equal(loaded.config.link_labels["https://lab.agents.3tched.com/lab_desk"], "Northgate Calibration Lab");
   }
@@ -88,13 +88,14 @@ class IdentitySiteTest {
     assert.deepEqual(shared[0].callerOrigins, ["*"]);
   }
 
-  /** The partners read lists the lab from the network's pins, with its key not yet pinned. */
+  /** The partners read lists the lab from the network's pins, and says whether its key is pinned. */
   static async testPartnersComeFromPins() {
     const loaded = await IdentitySiteTest.load();
     const page = new App();
     page.peers = App.peersFrom(loaded.config);
+    const pinned = Boolean(loaded.config.link_identities["https://lab.agents.3tched.com/lab_desk"].perspective_key);
     assert.deepEqual(page.partners(), {
-      partners: [{ name: "Northgate Calibration Lab", link: "https://lab.agents.3tched.com/", principal: "lab", perspective_key_pinned: false }],
+      partners: [{ name: "Northgate Calibration Lab", link: "https://lab.agents.3tched.com/", principal: "lab", perspective_key_pinned: pinned }],
     });
   }
 
