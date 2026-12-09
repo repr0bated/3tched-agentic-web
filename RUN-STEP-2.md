@@ -6,20 +6,15 @@ in memory (it restarts at genesis with the bridge).
 
 Files (in this folder of the project files):
 
-- `odbus-verified-oaw-perspective-key.bundle`: two commits on top of dev 4b1983e
-  (the perspective key in op-identity, and the two door routes in op-grpc-bridge).
-  The same commits as patches are in `patches/`.
 - `perspective-check/`: the page the door serves; it verifies in the browser.
 - `tools/perspective-check.mjs`: opens that page in headless Chromium and prints the result.
 
-## 1. Get the branch into your checkout
+## 1. Get the code
 
-Your repo's rules refuse new branches other than main, dev and hackathon/kiroween, so the
-branch is not on GitHub yet. From your odbus-verified checkout:
+The two commits are on odbus-verified dev (8524dbb and fdab037). In your checkout:
 
 ```sh
-git fetch /path/to/odbus-verified-oaw-perspective-key.bundle oaw/perspective-key:oaw/perspective-key
-git switch oaw/perspective-key
+git switch dev && git pull
 ```
 
 ## 2. Build and put the bridge in the test container
