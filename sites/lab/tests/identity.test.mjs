@@ -11,6 +11,7 @@ import { runAgent } from "../runtime/runner.js";
 import { TraceBus } from "../runtime/trace.js";
 import { StubDocument } from "./stub_document.mjs";
 import { ScriptedModel } from "./scripted_model.mjs";
+import { SpecChecks } from "../../../desktop/desktop-core.js";
 
 const NETWORK_NAME = "lab_desk";
 const BASE = "http://localhost:8080";
@@ -154,7 +155,7 @@ class IdentitySiteTest {
 
   /** The copies of the verifier in this site match the repository's verifier. */
   static async testVerifierCopiesMatch() {
-    for (const name of ["identity.js", "verify.js", "keccak.js", "statements.js", "hire.js", "ledger.js"]) {
+    for (const name of ["identity.js", "verify.js", "ed25519.js", "keccak.js", "statements.js", "hire.js", "ledger.js"]) {
       const site = await readFile(new URL(`../identity/${name}`, import.meta.url), "utf8");
       const root = await readFile(new URL(`../../../verifier/${name}`, import.meta.url), "utf8");
       assert.equal(site, root, `${name} differs from verifier/${name}`);
@@ -220,6 +221,34 @@ class IdentitySiteTest {
     assert.ok(size <= CALL_BUDGET);
   }
 
+  /**
+   * The front agent asks its internal identity_clerk, which reads the card through the
+   * grounded website tool: the two-agent, grounded run of spec section 6, as the
+   * desktop's spec checks see it in the trace.
+   */
+  static async testFrontAsksIdentityClerk() {
+    App.page.useCard(card);
+    const loaded = await IdentitySiteTest.load();
+    const registry = await IdentitySiteTest.registry();
+    const model = new ScriptedModel([
+      { tool: "identity_clerk", arguments: { request: "Who is this identity?" } },
+      { tool: "website_get_identity", arguments: {} },
+      { text: "principal: lab" },
+      { text: "I am the Northgate Calibration Lab identity." },
+    ]);
+    const ctx = IdentitySiteTest.context(loaded, registry, model);
+    const checks = new SpecChecks();
+    ctx.trace.addEventListener("event", (event) => checks.trace(event.detail));
+    const result = await runAgent(ctx, ctx.frontMan, "Who are you?", null, []);
+    assert.match(result.text, /Northgate/);
+    assert.ok(model.toolNames(0).includes("identity_clerk"));
+    assert.ok(model.toolNames(1).includes("website_get_identity"));
+    assert.equal(model.toolResults(2)[0].result.card.principal, "lab");
+    const grounded = checks.rows().find((row) => row.id === "grounded");
+    assert.equal(grounded.state, "pass", grounded.evidence);
+    assert.match(grounded.evidence, /identity_clerk.*website_get_identity/);
+  }
+
   /** The greeting is written and the page shows the card it read. */
   static async testPageIsFilledIn() {
     assert.ok(!AssistantMount.GREETING.includes("TODO"));
@@ -237,4 +266,5 @@ test("a pinned peer identity must match the peer's manifest", IdentitySiteTest.t
 test("the bridge read verifies in its own origin", IdentitySiteTest.testBridgeReadVerifies);
 test("against the real perspective routes", { skip: !existsSync(SPIKE) }, IdentitySiteTest.testAgainstRealRoutes);
 test("front agent reads the identity card through its website tool", IdentitySiteTest.testFrontAgentReadsCard);
+test("the front agent asks identity_clerk, which reads through the grounded tool", IdentitySiteTest.testFrontAsksIdentityClerk);
 test("greeting and page card are filled in", IdentitySiteTest.testPageIsFilledIn);

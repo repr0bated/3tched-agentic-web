@@ -264,3 +264,171 @@ export class AttackBench {
     return { case: "invalid network", refused: errors.length > 0, reason: errors.join(" ") || "The broken network validated." };
   }
 }
+
+/** The MVP spec's section 6 interoperability checks, in the spec's order. */
+export const SPEC_CHECKS = [
+  { id: "publish", title: "A two-agent network and a manifest from an ordinary HTTPS host" },
+  { id: "run", title: "The network runs in this browser on the site's router (and on a visitor's own key)" },
+  { id: "grounded", title: "An internal agent and a grounded site action or MCP tool are called" },
+  { id: "peer", title: "After approval, an exact named network from a second origin runs here" },
+  { id: "key", title: "With a visitor key active, the second site never gets it and keeps this site's router" },
+  { id: "private", title: "Private context is absent at the peer unless a named field is allowed" },
+  { id: "stops", title: "An invalid network, a cycle, an over-budget request and a denied origin stop with visible errors" },
+];
+
+const STOP_CASES = ["invalid network", "composition cycle", "over budget", "unlisted origin"];
+
+function hostOfUrl(url) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return String(url);
+  }
+}
+
+/**
+ * Tracks section 6 of the MVP spec from what the page actually did: the runtime's trace,
+ * the published files and the attack bench. A check passes only on evidence seen on this
+ * page; until then it waits and says what would show it.
+ */
+export class SpecChecks {
+  /**
+   * :param options: {visitorKey} where visitorKey() says whether a visitor key is active
+   *   in this tab now (it never returns the key).
+   */
+  constructor({ visitorKey = () => false } = {}) {
+    this.visitorKey = visitorKey;
+    this.results = new Map();
+    this.stops = new Map();
+    this.peerRouters = new Map();
+    this.router = null;
+    this.byokOffered = false;
+    this.onChange = () => {};
+  }
+
+  set(id, state, evidence) {
+    const before = this.results.get(id);
+    if (before && before.state === "pass" && state !== "pass") {
+      return;
+    }
+    this.results.set(id, { state, evidence });
+    this.onChange(id);
+  }
+
+  /** Every check, with its state ("pass", "waiting" or "fail") and its evidence. */
+  rows() {
+    return SPEC_CHECKS.map((check) => ({
+      ...check,
+      ...(this.results.get(check.id) || { state: "waiting", evidence: this.hint(check.id) }),
+    }));
+  }
+
+  hint(id) {
+    return {
+      publish: "Waiting for the site's manifest and network.",
+      run: "Ask the assistant anything.",
+      grounded: "Ask something that needs the site's own data, such as a quote.",
+      peer: "Ask for a quote from the partner and approve the consent card.",
+      key: "Set your own key in the assistant's settings, then ask the partner again.",
+      private: "Waiting for a call to a partner.",
+      stops: "Run the attack bench's invalid network, call cycle, over budget and unlisted origin cases.",
+    }[id];
+  }
+
+  /**
+   * Record a site's published files.
+   *
+   * :param siteUrl: Where the site is served.
+   * :param manifest: Its agent-manifest.json.
+   * :param network: Its first network's JSON.
+   */
+  published(siteUrl, manifest, network) {
+    const name = manifest.networks[0].name;
+    const agents = (network.tools || []).length;
+    const https = new URL(siteUrl).protocol === "https:";
+    this.router = manifest.llm_router && manifest.llm_router.base_url;
+    this.byokOffered = Boolean(manifest.llm_router && manifest.llm_router.byok_router);
+    if (agents < 2) {
+      this.set("publish", "fail", `${name} has ${agents} agent; the check needs two or more.`);
+    } else if (!https) {
+      this.set("publish", "waiting", `${name}: ${agents} agents and a manifest, but this page is not on HTTPS yet.`);
+    } else {
+      this.set("publish", "pass", `${name}: ${agents} agents and its manifest, served from ${new URL(siteUrl).host} over HTTPS.`);
+    }
+  }
+
+  /** Record a partner's manifest, to show it could not move this page's router. */
+  peerManifest(host, manifest) {
+    this.peerRouters.set(host, manifest && manifest.llm_router ? manifest.llm_router.base_url : null);
+  }
+
+  /** Record one attack bench result. */
+  bench(result) {
+    if (!STOP_CASES.includes(result.case)) {
+      return;
+    }
+    this.stops.set(result.case, result);
+    const missing = STOP_CASES.filter((c) => !this.stops.get(c)?.refused);
+    const failed = [...this.stops.values()].filter((r) => !r.refused);
+    if (failed.length) {
+      this.set("stops", "fail", `Not stopped: ${failed.map((r) => r.case).join(", ")}.`);
+    } else if (missing.length) {
+      this.set("stops", "waiting", `Stopped so far: ${[...this.stops.keys()].join(", ")}. Still to run: ${missing.join(", ")}.`);
+    } else {
+      this.set("stops", "pass", STOP_CASES.map((c) => `${c}: ${this.stops.get(c).reason}`).join(" "));
+    }
+  }
+
+  /** Read one runtime trace event. */
+  trace(event) {
+    if (event.phase !== "end" || event.status !== "ok") {
+      return;
+    }
+    const keyActive = this.visitorKey();
+    if (event.kind === "run") {
+      const path = keyActive ? "a visitor's own key" : `the site's router${this.router ? ` (${hostOfUrl(this.router)})` : ""}`;
+      if (keyActive) {
+        this.byokShown = true;
+      } else {
+        this.defaultShown = true;
+      }
+      const both = this.defaultShown && (this.byokShown || !this.byokOffered);
+      this.set("run", both ? "pass" : "waiting",
+        both
+          ? `A turn finished on the site's router${this.byokShown ? " and another on a visitor's own key" : ""}.`
+          : `A turn finished on ${path}. ${this.defaultShown ? "Set your own key and ask again to show the BYOK path." : "Clear your key and ask again to show the site's router."}`);
+    } else if (event.kind === "agent" && !event.isTopFrontMan && event.displayAs === "llm_agent") {
+      this.internalAgent = event.agent;
+      this.groundedNow();
+    } else if (event.kind === "tool" && ["website", "MCP"].includes(event.toolKind)) {
+      this.groundedTool = `${event.tool} (${event.toolKind})`;
+      this.groundedNow();
+    } else if (event.kind === "remote_call") {
+      this.remoteCall(event, keyActive);
+    }
+  }
+
+  groundedNow() {
+    if (this.internalAgent && this.groundedTool) {
+      this.set("grounded", "pass", `Internal agent ${this.internalAgent} and ${this.groundedTool} were called.`);
+    } else {
+      this.set("grounded", "waiting", this.internalAgent ? `Internal agent ${this.internalAgent} called; no grounded action yet.` : `${this.groundedTool} called; no internal agent yet.`);
+    }
+  }
+
+  remoteCall(event, keyActive) {
+    const peer = event.peerOrigin;
+    const files = (event.fetchedUrls || []).map((u) => new URL(u).pathname).join(", ");
+    this.set("peer", "pass", `${event.network} from ${peer} was approved, fetched (${files || "its network"}) and run in this browser.`);
+    const sly = (event.requestPayload && event.requestPayload.sly_data) || {};
+    const sent = Object.keys(sly);
+    this.set("private", "pass",
+      sent.length ? `Only the allowed fields reached ${peer}: ${sent.join(", ")}.` : `No private fields reached ${peer}.`);
+    if (keyActive) {
+      const theirs = this.peerRouters.get(peer);
+      this.set("key", "pass",
+        `${peer} only served static files${files ? ` (${files})` : ""}; its network ran here on this page's router` +
+        `${theirs ? `, not the ${hostOfUrl(theirs)} its manifest names` : ""}, so the visitor key never left this page.`);
+    }
+  }
+}

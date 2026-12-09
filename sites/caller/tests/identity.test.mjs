@@ -63,7 +63,7 @@ class IdentitySiteTest {
     assert.ok(instructions.includes("Never invent keys, fingerprints, chain heads, sequence numbers"));
     assert.ok(instructions.includes("call website_accept_quote with the quote's ref exactly"));
     assert.ok(instructions.includes("give its link from website_partners"));
-    assert.deepEqual(loaded.network.getAgentSpec(loaded.network.findFrontMan()).tools, ["https://lab.agents.3tched.com/lab_desk"]);
+    assert.deepEqual(loaded.network.getAgentSpec(loaded.network.findFrontMan()).tools, ["identity_clerk", "https://lab.agents.3tched.com/lab_desk"]);
     assert.deepEqual(loaded.manifest.allowed_peers, ["https://lab.agents.3tched.com"]);
     // The lab's principal is pinned now; its perspective key is pinned at step 7 (tools/pin-peer.mjs).
     assert.equal(loaded.config.link_identities["https://lab.agents.3tched.com/lab_desk"].principal, "lab");
@@ -158,7 +158,7 @@ class IdentitySiteTest {
   static async testVerifierCopiesMatch() {
     const lab = await readFile(new URL("../../lab/script.js", import.meta.url), "utf8");
     assert.equal(await readFile(new URL("../script.js", import.meta.url), "utf8"), lab, "script.js differs from the lab's");
-    for (const name of ["identity.js", "verify.js", "keccak.js", "statements.js", "hire.js", "ledger.js"]) {
+    for (const name of ["identity.js", "verify.js", "ed25519.js", "keccak.js", "statements.js", "hire.js", "ledger.js"]) {
       const site = await readFile(new URL(`../identity/${name}`, import.meta.url), "utf8");
       const root = await readFile(new URL(`../../../verifier/${name}`, import.meta.url), "utf8");
       assert.equal(site, root, `${name} differs from verifier/${name}`);

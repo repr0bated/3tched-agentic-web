@@ -1,6 +1,6 @@
-// Agent Desktop page: wires desktop-core.js to the five panels. Shows only what verified
+// Agent Desktop page: wires desktop-core.js to the six panels. Shows only what verified
 // in this browser; every refusal is shown with its reason.
-import { AttackBench, ChainWatch, identityCard, loadIdentities } from "./desktop-core.js";
+import { AttackBench, ChainWatch, SpecChecks, identityCard, loadIdentities } from "./desktop-core.js";
 import { WitnessStore } from "./lib/identity.js";
 import { makeTranscript, verifyTranscript } from "./lib/transcript.js";
 
@@ -14,6 +14,43 @@ class Desktop {
     this.answers = [];
     this.engine = null;
     this.site = new URL(config.conversation.site, document.baseURI);
+    this.byok = null;
+    this.checks = new SpecChecks({ visitorKey: () => Boolean(this.byok && this.byok.loadTabByokSetup().key) });
+    this.checks.onChange = () => this.renderChecks();
+  }
+
+  /** Draw the spec section 6 checks: each passes only on what this page saw. */
+  renderChecks() {
+    const list = document.getElementById("spec-checks");
+    list.replaceChildren();
+    for (const row of this.checks.rows()) {
+      const item = document.createElement("li");
+      item.className = { pass: "ok", fail: "bad", waiting: "waiting" }[row.state];
+      const title = document.createElement("strong");
+      title.textContent = `${{ pass: "✓", fail: "✗", waiting: "…" }[row.state]} ${row.title}`;
+      const evidence = document.createElement("p");
+      evidence.textContent = row.evidence;
+      item.append(title, evidence);
+      list.append(item);
+    }
+  }
+
+  /** Record the conversation site's published manifest and network for the checks. */
+  async readPublished() {
+    const manifest = await (await fetch(new URL("agent-manifest.json", this.site))).json();
+    const network = await (await fetch(new URL(manifest.networks[0].hocon, this.site))).json();
+    this.checks.published(this.site.href, manifest, network);
+  }
+
+  /** After the runtime fetched a partner's network, note the router its manifest names. */
+  async readPeerManifest(event) {
+    try {
+      const url = new URL("/agent-manifest.json", event.url);
+      const manifest = await (await fetch(url)).json();
+      this.checks.peerManifest(event.peerOrigin, manifest);
+    } catch {
+      this.checks.peerManifest(event.peerOrigin, null);
+    }
   }
 
   /** Add one line to a log panel. */
@@ -88,7 +125,15 @@ class Desktop {
       this.engine = booted.engine;
       this.engine.speakAnswer = (text) => this.speak(text);
       await this.wireStatements();
-      booted.trace.addEventListener("event", (event) => this.discovery(event.detail));
+      this.byok = await import(new URL("runtime/byok.js", this.site).href);
+      booted.trace.addEventListener("event", (event) => {
+        this.discovery(event.detail);
+        this.checks.trace(event.detail);
+        if (event.detail.kind === "remote_fetch" && event.detail.phase === "end" && event.detail.status === "ok") {
+          this.readPeerManifest(event.detail);
+        }
+      });
+      await this.readPublished();
       status.textContent = "Assistant ready. Answers show only once the identity signs them.";
     } catch (error) {
       status.textContent = `The assistant could not load: ${error.message}`;
@@ -176,6 +221,7 @@ class Desktop {
       result = bench.invalidNetwork(config, manifest.networks[0].name);
     }
     Desktop.log("bench-log", `${result.case}: ${result.reason}`, result.refused ? "held" : "bad");
+    this.checks.bench(result);
   }
 
   /**
@@ -223,6 +269,7 @@ class Desktop {
 
 const config = await (await fetch(new URL("desktop.json", import.meta.url))).json();
 const desktop = new Desktop(config);
+desktop.renderChecks();
 desktop.wireBench();
 document.getElementById("save-transcript").addEventListener("click", () => desktop.saveTranscript());
 await desktop.loadIdentities();
