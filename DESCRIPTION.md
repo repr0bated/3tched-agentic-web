@@ -77,8 +77,8 @@ The **Agent Desktop** shows the whole run at once:
   config (only its own model router and pinned partners), Trusted Types, and a sandboxed
   worker with no network access. An uptime check runs from outside and also confirms a
   stale clone is still refused.
-- **Bring your own key.** Visitors can use their own model key; it stays in the tab and
-  is never sent to either container. **[check]** default model provider for visitors
+- **Bring your own key.** Visitors can use their own model key; it stays in their
+  browser and is never sent to either container. **[check]** default model provider for visitors
   without a key (step 9 still open).
 
 ## Challenges we ran into
