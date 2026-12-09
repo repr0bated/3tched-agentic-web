@@ -56,6 +56,14 @@ cd ../lab && node <SKILL_DIR>/scripts/build_network.mjs lab_desk.hocon --manifes
 
 The key it writes must match the one step 3 printed for the lab.
 
+Then write each page's Content-Security-Policy from the hostnames now in the configs
+(it allows the routers, the BYOK providers and each partner and identity origin, and no
+inline or third-party script):
+
+```sh
+cd ../.. && for d in sites/lab sites/caller desktop; do node tools/csp.mjs $d --write; done
+```
+
 ## 5. Serve each site at its hostname's root
 
 The runtime fetches `/agent-manifest.json` from the origin root, so each site's folder
@@ -64,6 +72,16 @@ has to be served at `/` on its hostname (the desktop under `/desktop/` on the ca
 One thing to check first: step 2 served the check page under the UI door's `assets/`.
 If the UI door's root already serves the chat UI, the site can't simply be copied there.
 Tell me how the door serves its root and I'll write the exact copy commands.
+
+Whatever serves the files has to send these headers (from the agentify-website skill's
+hosting notes):
+
+- `Access-Control-Allow-Origin: *` on `agent-manifest.json`, `<network>.network.json`,
+  `links.json`, `agent-mcp.json` and the two `.well-known/*.json` files, and on nothing else.
+- `Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'`
+  on `runtime/sandbox-worker.js`.
+- No `X-Frame-Options` and no `frame-ancestors` on `bridge/`: the caller loads the lab's
+  `bridge/action-bridge.html` in a hidden frame.
 
 ## 6. Check
 
