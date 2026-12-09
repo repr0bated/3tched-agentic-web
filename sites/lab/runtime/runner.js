@@ -215,7 +215,9 @@ export async function buildToolTable(ctx, spec, chain, parentSpan) {
       const name = safeName(parseExternalAgent(ref, ctx.baseOrigin).agentName);
       const host = hostOfUrl(ref);
       const label = ctx.network.linkLabels?.[ref] || name;
-      toolByName.set(name, { kind: "remote", url: ref, label });
+      // 3tched edit: the identity this site expects the peer to speak as, if it pins one.
+      const identity = pinnedIdentity(ctx.network.config?.link_identities?.[ref]);
+      toolByName.set(name, { kind: "remote", url: ref, label, identity });
       toolSchemas.push(schemaFor(name, { description: `Hand off to the ${label} network. Provide a natural-language request.` }));
     } else if (c.kind === "link") {
       // A dangling HOCON reference remains callable. Resolution is deferred until
@@ -358,6 +360,28 @@ export async function executeToolCalls(ctx, calls, parentSpan, chain, { maxConcu
   return results;
 }
 
+// 3tched edit: a pinned peer identity is {principal, perspective_key}, both strings.
+function pinnedIdentity(value) {
+  if (!value || typeof value.principal !== "string" || typeof value.perspective_key !== "string") return null;
+  return { principal: value.principal, perspective_key: value.perspective_key };
+}
+
+// 3tched edit: when this site pins the identity a peer network speaks as, the peer's own
+// manifest must publish that same principal and perspective key in its x-3tched-identity
+// block, or the call is skipped. Returns the reason to skip, or null.
+export function peerIdentityRefusal(pinned, manifest, networkName) {
+  if (!pinned) return null;
+  const entry = manifest?.networks?.find?.((n) => n?.name === networkName);
+  const published = entry?.["x-3tched-identity"];
+  if (!published) return `it publishes no identity, and this site expects ${pinned.principal}.`;
+  const binding = published.binding || {};
+  if (published.principal !== pinned.principal || binding.principal !== pinned.principal
+      || binding.perspective_key !== pinned.perspective_key) {
+    return `it does not speak as ${pinned.principal} with the perspective key this site expects.`;
+  }
+  return null;
+}
+
 export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
   const { trace } = ctx;
 
@@ -473,6 +497,7 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
       try {
         decision = await ctx.requestConsent?.({
           kind: "network", peerLabel: entry.label || host, peerOrigin: host, requestText, est,
+          peerIdentity: entry.identity || null,
         });
       } catch (err) {
         releaseRemoteBudget(ctx.composition, budgetKey);
@@ -493,6 +518,11 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
         return `Skipped ${entry.label || host}: that network is already in this request's call chain. Continue with available results and do not retry it.`;
       }
       throw err;
+    }
+    const identityRefusal = peerIdentityRefusal(entry.identity, session?.manifest, session?.network?.name);
+    if (identityRefusal) {
+      ctx.trace.note("identity_refused", { parent: parentSpan, origin: ctx.displayOrigin, peerOrigin: host, reason: identityRefusal });
+      return `Skipped ${entry.label || host}: ${identityRefusal} Continue without it and tell the user.`;
     }
     const downstreamSly = filterSlyData(ctx.slyData, allowedDownstreamSly(ctx.network.getAgentSpec(ctx.frontMan)) || []);
     const request = {

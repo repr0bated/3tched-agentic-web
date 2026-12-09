@@ -131,6 +131,12 @@ in `agent-manifest.json` (ignored when `mock` is true). Then:
   on the identity's chain, and `{ok: false, reason}` otherwise. A refused answer shows
   "Not spoken by this identity" with the reason, and its widgets are not shown. A site
   that does not set it is unchanged.
+- `runner.js` reads the network's `link_identities`, keyed like `link_labels`, each
+  `{principal, perspective_key}`. It passes that identity to the consent card, and after
+  the visitor consents and the peer's manifest loads, it skips the call unless the peer
+  network's `x-3tched-identity` block publishes the same principal and perspective key
+  (`peerIdentityRefusal`). `ui.js` shows the principal and the first 8 characters of the
+  perspective key on the consent card.
 
 Added files:
 

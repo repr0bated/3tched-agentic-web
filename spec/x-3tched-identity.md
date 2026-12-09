@@ -159,6 +159,20 @@ network entry. Runtimes that do not know the block ignore it.
 The consent card for a peer SHOULD show the principal and the first 8 characters of the
 perspective key, so the person consents to a named identity, not only an origin.
 
+A site that links to a peer identity pins it in its network config, keyed like
+`link_labels`:
+
+```json
+"link_identities": {
+  "https://lab.example/lab_desk": { "principal": "lab", "perspective_key": "<base64url key>" }
+}
+```
+
+The consent card shows the pinned identity before any contact. Once the person consents
+and the peer's manifest loads, the call is skipped unless the peer network's block
+publishes that same principal and perspective key. A peer's own reads (`get_identity`
+through its action bridge) verify on the peer's origin, with that origin's witness.
+
 ## 9. Verifying an answer
 
 A caller shows an answer as spoken by an identity only when all of these hold:
@@ -221,7 +235,7 @@ issued identity as `issued` (`null` when the container holds none).
 | Binding, envelope, chain events, the two routes, checks 1 to 5 | Implemented and tested (step 2): odbus-verified `op-identity::perspective`, `op-grpc-bridge::perspective_door`, `verifier/verify.js` |
 | Persistent perspective chain, key created at genesis, start-up refusals, head route, events and stream with `after` (sections 7, 7a) | Implemented and tested (step 5) |
 | Witness store, stale-copy and fork refusal (check 6), signed-only answers in the lab site | Implemented and tested (step 8): `verifier/identity.js`, `sites/lab` |
-| Perspective key on a peer's consent card, reads across origins through the partner's bridge | Step 8, next |
+| Pinned peer identity on the consent card and checked against the peer's manifest; verified reads through the partner's bridge | Implemented and tested (step 8) |
 | Handoff on export, import only on the named host, issued-identity check at bring-up (section 10) | Implemented and tested (step 6) |
 | Manifest block in a live site | Step 7 |
 

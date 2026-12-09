@@ -989,6 +989,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     el.innerHTML = trustedHtml(
       `<div class="ns-consent-title">🔗 Contact <b>${escapeHtml(info.peerLabel)}</b> on your behalf?</div>` +
       `<div class="ns-consent-sub">${escapeHtml(info.peerOrigin)}${tokens ? " · est. " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
+      // 3tched edit: a pinned peer identity is named, so the person consents to an identity.
+      (info.peerIdentity ? `<div class="ns-consent-sub">Speaks as ${escapeHtml(info.peerIdentity.principal)} · perspective key ${escapeHtml(info.peerIdentity.perspective_key.slice(0, 8))}…</div>` : "") +
       (info.requestText ? `<div class="ns-consent-req">“${escapeHtml(info.requestText.slice(0, 140))}”</div>` : "") +
       `<div class="ns-consent-actions">` +
         `<button data-d="allow">Allow</button>` +

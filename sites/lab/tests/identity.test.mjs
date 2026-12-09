@@ -141,6 +141,38 @@ class IdentitySiteTest {
     }
   }
 
+  /** A pinned peer must publish the same principal and perspective key. */
+  static async testPeerIdentityPin() {
+    const { peerIdentityRefusal } = await import("../runtime/runner.js");
+    const pinned = { principal: "lab", perspective_key: "KEY" };
+    const manifest = (block) => ({ networks: [{ name: "lab_desk", ...(block ? { "x-3tched-identity": block } : {}) }] });
+    const good = { principal: "lab", binding: { principal: "lab", perspective_key: "KEY" } };
+    assert.equal(peerIdentityRefusal(null, manifest(null), "lab_desk"), null);
+    assert.equal(peerIdentityRefusal(pinned, manifest(good), "lab_desk"), null);
+    assert.match(peerIdentityRefusal(pinned, manifest(null), "lab_desk"), /publishes no identity/);
+    assert.match(peerIdentityRefusal(pinned, manifest({ ...good, binding: { principal: "lab", perspective_key: "OTHER" } }), "lab_desk"), /does not speak as lab/);
+    assert.match(peerIdentityRefusal(pinned, manifest({ ...good, principal: "trade" }), "lab_desk"), /does not speak as lab/);
+    assert.match(peerIdentityRefusal(pinned, manifest(good), "other_net"), /publishes no identity/);
+  }
+
+  /** The bridge read verifies in this site's own origin and never trusts a caller. */
+  static async testBridgeReadVerifies() {
+    const { readIdentity } = await import("../bridge/bridge-actions.js");
+    const published = { ok: true, card };
+    const binding = { v: "3tched-perspective-binding/1", principal: "lab", perspective_key: "KEY", wg_public_key: "WG", sig: "S" };
+    const verified = await readIdentity({
+      card: published,
+      client: { load: async () => ({ ok: true, binding, network: "n", wgFingerprint: "f", head: { seq: 3, hash: "h" } }) },
+    });
+    assert.equal(verified.verified, true);
+    assert.equal(verified.identity.perspective_key, "KEY");
+    assert.deepEqual(verified.identity.chain_head, { seq: 3, hash: "h" });
+    const offline = await readIdentity({ card: published, client: { load: async () => ({ ok: false, kind: "unreachable", reason: "offline" }) } });
+    assert.deepEqual([offline.ok, offline.verified], [true, false]);
+    const refused = await readIdentity({ card: published, client: { load: async () => ({ ok: false, kind: "stale", reason: "Stale copy" }) } });
+    assert.deepEqual(refused, { ok: false, reason: "Stale copy" });
+  }
+
   /** Before the card loads, the read refuses with a reason instead of inventing one. */
   static async testReadRefusesBeforeLoad() {
     const fresh = new App();
@@ -181,6 +213,8 @@ test("the read refuses before the card loads", IdentitySiteTest.testReadRefusesB
 test("with no container, the card is offered unverified", IdentitySiteTest.testUnreachableContainerFallsBackToCard);
 test("a refused container is not shown as the card", IdentitySiteTest.testRefusedContainerIsNotShown);
 test("the site's verifier copies match the repository's", IdentitySiteTest.testVerifierCopiesMatch);
+test("a pinned peer identity must match the peer's manifest", IdentitySiteTest.testPeerIdentityPin);
+test("the bridge read verifies in its own origin", IdentitySiteTest.testBridgeReadVerifies);
 test("against the real perspective routes", { skip: !existsSync(SPIKE) }, IdentitySiteTest.testAgainstRealRoutes);
 test("front agent reads the identity card through its website tool", IdentitySiteTest.testFrontAgentReadsCard);
 test("greeting and page card are filled in", IdentitySiteTest.testPageIsFilledIn);
