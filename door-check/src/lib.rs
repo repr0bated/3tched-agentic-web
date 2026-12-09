@@ -1,5 +1,6 @@
 //! Compiles op-grpc-bridge's perspective_door.rs on its own, with the two
-//! crate items it uses stubbed exactly as the bridge defines them.
+//! crate items it uses stubbed exactly as the bridge defines them. It needs an
+//! odbus-verified checkout next to this repository (../odbus-verified).
 pub mod container_ui {
     pub fn setting(name: &str) -> anyhow::Result<Option<String>> {
         Ok(std::env::var(name).ok())
@@ -18,7 +19,7 @@ pub mod runtime_identity_owner {
         Ok(None)
     }
 }
-#[path = "/home/claude/odbus-verified/crates/op-grpc-bridge/src/perspective_door.rs"]
+#[path = "../../../odbus-verified/crates/op-grpc-bridge/src/perspective_door.rs"]
 pub mod perspective_door;
 
 /// Local stand-in for the UI door, for testing the check page only: the real

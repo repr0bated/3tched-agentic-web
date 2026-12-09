@@ -6,9 +6,10 @@ publish = false
 
 [workspace]
 
+# Needs an odbus-verified checkout next to this repository (../odbus-verified).
 [dependencies]
-op-identity = { path = "/home/claude/odbus-verified/crates/op-identity" }
-op-state-store = { path = "/home/claude/odbus-verified/crates/op-state-store" }
+op-identity = { path = "../../odbus-verified/crates/op-identity" }
+op-state-store = { path = "../../odbus-verified/crates/op-state-store" }
 axum = { version = "0.7", features = ["ws", "macros", "tokio"] }
 tokio = { version = "1", features = ["full"] }
 tower = { version = "0.4", features = ["util"] }
