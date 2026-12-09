@@ -18,11 +18,17 @@ pub mod perspective_door;
 /// Local stand-in for the UI door, for testing the check page only: the real
 /// perspective routes plus a stub /api/schema. Not the container.
 pub async fn serve_spike(address: &str) -> anyhow::Result<()> {
-    let perspective = perspective_door::Perspective::new(
-        op_identity::perspective::PerspectiveKey::generate(),
-        "lab".to_owned(),
-        "https://lab.example/lab_desk".to_owned(),
-        "q83vEjRWeJq83vEjRWeJq83vEjRWeJq83vEjRWeJq80=",
+    let dir = std::env::temp_dir().join(format!("door-check-{}", std::process::id()));
+    let perspective = perspective_door::Perspective::open(
+        &perspective_door::Paths {
+            key: dir.join("secrets/perspective_key"),
+            chain_dir: dir.join("perspective"),
+        },
+        perspective_door::Config {
+            principal: "lab".to_owned(),
+            network: "https://lab.example/lab_desk".to_owned(),
+            wg_public_key: "q83vEjRWeJq83vEjRWeJq83vEjRWeJq83vEjRWeJq80=".to_owned(),
+        },
     )?;
     let app = perspective_door::with_routes(
         axum::Router::new().route(

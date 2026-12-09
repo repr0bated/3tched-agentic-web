@@ -117,11 +117,27 @@ container is the identity, and a caller can never choose who it runs as.
 
 | Route | Returns |
 | --- | --- |
-| `GET /api/perspective` | `{principal, network, binding, events: [{event_id, prev_hash, event_hash, canonical}]}` |
+| `GET /api/perspective` | `{principal, network, binding, events: [{event_id, prev_hash, event_hash, canonical}]}`, every event from genesis |
+| `GET /api/perspective/head` | `{principal, perspective_key, seq, hash}`: the last event |
+| `GET /api/perspective/events?after=N` | `{head, events}`: up to 256 events with `event_id > N`, in order |
+| `GET /api/perspective/stream?after=N` | Server-sent events: each event after N as a `chain` message (data is one entry of `events`), then each new one as it is recorded. A client that falls behind gets a `lagged` message with `{after}` and reconnects from there |
 | `POST /api/perspective/speak` with `{"text": "..."}` | `{envelope, event}`; the event is the one the envelope names |
 
-The head is the last entry of `events`. A dedicated head route and an event stream with
-an `after` sequence are defined for version 1.1 (section 11).
+## 7a. The perspective chain
+
+Each identity keeps its own perspective chain, separate from the container's private
+operations ledger, so publishing it reveals only bindings and spoken lines.
+
+- **Genesis.** On the first start with no chain, the container creates its perspective
+  key inside itself (unless one is already present) and records the binding as event 1.
+  The private key is stored with owner-only access and is never served.
+- **Durability.** Every event is written and synced before the answer is signed, so a
+  signed answer always names an event that survives a restart.
+- **Start-up refusal.** The container MUST NOT serve these routes when the stored chain
+  fails to verify (any changed byte, gap or reordering), when the chain exists but its
+  key is gone, or when the key, principal, network or WireGuard key differ from what
+  event 1 bound. A new identity is never started over an old chain.
+- **One writer.** Only one process may hold a chain open for writing.
 
 ## 8. Manifest block
 
@@ -181,8 +197,7 @@ state.
 | Part | State |
 | --- | --- |
 | Binding, envelope, chain events, the two routes, checks 1 to 5 | Implemented and tested (step 2): odbus-verified `op-identity::perspective`, `op-grpc-bridge::perspective_door`, `verifier/verify.js` |
-| Speech on the persistent chain, key created at genesis | Step 5 |
-| Head route, event stream with `after` | Step 5 (version 1.1) |
+| Persistent perspective chain, key created at genesis, start-up refusals, head route, events and stream with `after` (sections 7, 7a) | Implemented and tested (step 5) |
 | Witness store, stale-copy and fork refusal (check 6) | Step 8 |
 | Bring-up gate on import | Step 6 |
 | Manifest block in a live site | Step 7 |
