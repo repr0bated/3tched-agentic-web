@@ -1,2 +1,4 @@
 door-check/target/
 node_modules/
+*.bundle
+patches/
