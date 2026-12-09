@@ -233,12 +233,15 @@ export class IdentityClient {
     let head = null;
     for (let page = 0; page < MAX_PAGES; page += 1) {
       const body = await this.getJson(`api/perspective/events?after=${after}`);
+      if (!body || !body.head || !Array.isArray(body.events)) {
+        return fail("The identity's event list came back without a head or events.");
+      }
       head = body.head;
       if (head.principal !== principal || head.perspective_key !== key) {
         return fail("The identity now answers with a different principal or key.");
       }
       events.push(...body.events);
-      if (body.events.length < PAGE_LIMIT || !body.events.length) {
+      if (body.events.length < PAGE_LIMIT) {
         break;
       }
       after = body.events[body.events.length - 1].event_id;
@@ -356,6 +359,9 @@ export class IdentityClient {
     let after = from - 1;
     for (let page = 0; page < MAX_PAGES && after < witnessed.seq; page += 1) {
       const body = await this.getJson(`api/perspective/events?after=${after}`);
+      if (!body || !Array.isArray(body.events)) {
+        return fail("The identity's event list came back without events.");
+      }
       const wanted = body.events.filter((e) => e.event_id <= witnessed.seq);
       events.push(...wanted);
       if (!body.events.length || wanted.length < body.events.length || body.events.length < PAGE_LIMIT) {
