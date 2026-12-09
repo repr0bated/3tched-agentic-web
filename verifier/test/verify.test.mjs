@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { GENESIS_HASH, keccakHex, verifyBinding, verifyBound, verifyChain, verifyEnvelope, verifyRecorded } from "../verify.js";
+import { GENESIS_HASH, ed25519Path, keccakHex, verifyBinding, verifyBound, verifyChain, verifyEnvelope, verifyRecorded } from "../verify.js";
 
 const vectors = JSON.parse(await readFile(new URL("../../vectors.json", import.meta.url), "utf8"));
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -95,4 +95,20 @@ test("an answer signed for another event does not match it", () => {
   const s = vectors.speeches[0];
   const other = chain.parsed.find((e) => e.event_id === s.envelope.seq + 1);
   assert.equal(verifyRecorded(s.envelope, other).ok, false);
+});
+
+test("without Web Crypto Ed25519, the plain check gives the same answers on Rust's signatures", async () => {
+  ed25519Path.forceJavaScript = true;
+  try {
+    for (const s of vectors.speeches) {
+      assert.deepEqual(await verifyEnvelope(s.envelope, s.text), { ok: true });
+      assert.equal(ed25519Path.used, "javascript");
+    }
+    assert.deepEqual(await verifyBinding(vectors.binding), { ok: true });
+    const env = clone(vectors.speeches[0].envelope);
+    env.sig = (env.sig[0] === "A" ? "B" : "A") + env.sig.slice(1);
+    assert.equal((await verifyEnvelope(env)).ok, false);
+  } finally {
+    ed25519Path.forceJavaScript = false;
+  }
 });

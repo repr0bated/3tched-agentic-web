@@ -1,11 +1,13 @@
 // 3tched perspective verifier: checks, in the browser, that an answer was spoken by a
 // container identity. It verifies the container's Ed25519 signature with Web Crypto,
 // recomputes Keccak-256 chain links over the bytes the container hashed, and ties an
-// answer to the chain event that recorded it. No server and no dependency.
+// answer to the chain event that recorded it. No server and no dependency. A browser
+// whose Web Crypto has no Ed25519 gets the plain-JavaScript check in ed25519.js.
 //
 // Envelope v "3tched-perspective/1", binding v "3tched-perspective-binding/1"; see
 // odbus-verified crates/op-identity/src/perspective.rs, which signs them.
 import { keccak256 } from "./keccak.js";
+import { verifyEd25519 } from "./ed25519.js";
 
 export const ENVELOPE_VERSION = "3tched-perspective/1";
 export const BINDING_VERSION = "3tched-perspective-binding/1";
@@ -62,6 +64,29 @@ function signingBytes(record, fields) {
   return new TextEncoder().encode(JSON.stringify(view));
 }
 
+/** Which Ed25519 check this page uses: "webcrypto", "javascript", or null before the first check. */
+export const ed25519Path = { used: null, forceJavaScript: false };
+
+async function checkEd25519(key, sig, bytes) {
+  if (!ed25519Path.forceJavaScript) {
+    try {
+      const publicKey = await crypto.subtle.importKey("raw", key, { name: "Ed25519" }, false, ["verify"]);
+      const good = await crypto.subtle.verify({ name: "Ed25519" }, publicKey, sig, bytes);
+      ed25519Path.used = "webcrypto";
+      return good;
+    } catch {
+      // No Ed25519 in this browser's Web Crypto: use the plain check below.
+    }
+  }
+  try {
+    const good = await verifyEd25519(key, sig, bytes);
+    ed25519Path.used = "javascript";
+    return good;
+  } catch {
+    return null;
+  }
+}
+
 async function verifySignature(keyB64url, bytes, sigB64url) {
   const key = base64ToBytes(keyB64url, true);
   const sig = base64ToBytes(sigB64url || "", true);
@@ -71,13 +96,10 @@ async function verifySignature(keyB64url, bytes, sigB64url) {
   if (!sig || sig.length !== 64) {
     return fail("The signature is not 64 bytes.");
   }
-  let publicKey;
-  try {
-    publicKey = await crypto.subtle.importKey("raw", key, { name: "Ed25519" }, false, ["verify"]);
-  } catch (error) {
-    return fail(`This browser cannot check Ed25519 signatures (${error.name || error}).`);
+  const good = await checkEd25519(key, sig, bytes);
+  if (good === null) {
+    return fail("This browser cannot check Ed25519 signatures.");
   }
-  const good = await crypto.subtle.verify({ name: "Ed25519" }, publicKey, sig, bytes);
   return good ? { ok: true } : fail("The signature does not match: this was not signed by the identity, or it was changed.");
 }
 
