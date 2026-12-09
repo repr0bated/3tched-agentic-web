@@ -408,11 +408,24 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
       || websiteToolRefusal(ctx, registered)) {
       throw new Error("Website action is not callable by this agent.");
     }
-    const plan = ctx.actions.prepare({ kind: "action", action: entry.ref, arguments: args });
+    // 3tched edit: the page may swap a signed:<identity>:<event> reference in the arguments
+    // for the statement it verified, so no model has to copy a signature.
+    const sent = ctx.statementHooks?.attach ? ctx.statementHooks.attach(args, { base: registered.base, action: registered.name }) : args;
+    const plan = ctx.actions.prepare({ kind: "action", action: entry.ref, arguments: sent });
     // A partner's write is confirmed in the partner's own window, not on this page.
     const confirm = registered.effect === "irreversible" && ctx.isTop
       ? ctx.confirmWebsiteActions : async () => true;
     const receipts = await ctx.actions.execute(plan, confirm, crypto.randomUUID());
+    // 3tched edit: hand each signed statement in a result to the page, which verifies it
+    // against the speaker's chain before it shows it.
+    for (const receipt of receipts || []) {
+      const statement = receipt?.status === "succeeded" ? receipt.result?.statement : null;
+      if (statement && typeof statement.text === "string" && statement.envelope) {
+        const seen = { base: registered.base, network: registered.network, action: registered.name, statement };
+        ctx.trace.note("signed_statement", { parent: parentSpan, origin: ctx.displayOrigin, ...seen });
+        ctx.statementHooks?.seen?.(seen);
+      }
+    }
     return receipts?.[0] || { action: entry.ref, status: "cancelled", message: "Customer declined; nothing was submitted." };
   }
 

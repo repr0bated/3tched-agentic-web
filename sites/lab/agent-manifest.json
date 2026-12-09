@@ -5,13 +5,13 @@
       "name": "lab_desk",
       "front_man": "lab_desk",
       "hocon": "./lab_desk.network.json",
-      "description": "Ask the Northgate Calibration Lab identity who it is and what it can prove about itself.",
+      "description": "Quotes and books instrument calibration (torque wrenches, pressure gauges, multimeters, calipers) as the Northgate Calibration Lab identity, with every quote and booking signed on its chain.",
       "tags": ["agentified-website", "3tched-identity"],
       "sample_queries": [
         "Who are you?",
+        "What does it cost to calibrate 3 torque wrenches?",
         "What is your perspective key?",
-        "Can you show me your chain head?",
-        "Can you book a calibration for me?"
+        "Can you show me your chain head?"
       ]
     }
   ],
@@ -61,6 +61,6 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_identity", "chain_head"]
+    "agentTools": ["get_identity", "chain_head", "quote_job", "book_job"]
   }
 }

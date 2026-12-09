@@ -31,8 +31,8 @@ pub async fn serve_spike(address: &str) -> anyhow::Result<()> {
             chain_dir: dir.join("perspective"),
         },
         perspective_door::Config {
-            principal: "lab".to_owned(),
-            network: "https://lab.example/lab_desk".to_owned(),
+            principal: std::env::var("SPIKE_PRINCIPAL").unwrap_or_else(|_| "lab".to_owned()),
+            network: std::env::var("SPIKE_NETWORK").unwrap_or_else(|_| "https://lab.example/lab_desk".to_owned()),
             wg_public_key: "q83vEjRWeJq83vEjRWeJq83vEjRWeJq83vEjRWeJq80=".to_owned(),
         },
     )?;

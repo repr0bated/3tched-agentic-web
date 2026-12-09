@@ -393,6 +393,8 @@ export class Engine {
       resolveLink: (ref, parentSpan) => self.resolveLink(ref, network, base, parentSpan),
       requestConsent: (info) => self.requestConsent(info, composition),
       confirmWebsiteActions: (items) => self.onActionConfirm(items),
+      // 3tched edit: the page's hooks for signed statements in website action results.
+      statementHooks: self.statementHooks || null,
       // LangChain.js AgentRunner intrinsic (neuro-san-web owns the loop)
       // The bundled LangChain runner expects an HTTP OpenAI-compatible endpoint.
       // Static bundles use the dependency-free manual loop for browser://mock.

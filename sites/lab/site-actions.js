@@ -11,7 +11,38 @@ class SiteActions {
   static registerActions(actions) {
     actions.register(SiteActions.getIdentityAction());
     actions.register(SiteActions.chainHeadAction());
+    actions.register(SiteActions.quoteJobAction());
   }
+
+  /**
+   * Describe the action that prices a job from the lab's own list and signs the quote.
+   *
+   * :return: The action definition.
+   */
+  static quoteJobAction() {
+    return {
+      name: "quote_job",
+      description: "Price a calibration job from the lab's own price list and sign the quote on the lab's chain. Call it when asked what a calibration costs or for a quote. Returns ref (such as signed:lab:17), summary and the quote's terms; give the visitor the summary and the ref exactly. It books nothing.",
+      effect: "read",
+      inputSchema: SiteActions.QUOTE_INPUT,
+      execute: (args) => App.page.quote(args.service, args.quantity),
+    };
+  }
+
+  /** The quote's input, shared with the bridge's quote_job. */
+  static QUOTE_INPUT = {
+    type: "object",
+    additionalProperties: false,
+    required: ["service", "quantity"],
+    properties: {
+      service: {
+        type: "string",
+        enum: ["torque_wrench", "pressure_gauge", "digital_multimeter", "caliper"],
+        description: "Which calibration: torque_wrench, pressure_gauge, digital_multimeter or caliper.",
+      },
+      quantity: { type: "integer", minimum: 1, maximum: 50, description: "How many instruments." },
+    },
+  };
 
   /**
    * Describe the read action that returns the identity card.

@@ -46,6 +46,8 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       // Only answers the identity signed and recorded are shown (runtime/ui.js).
       booted.engine.speakAnswer = AssistantMount.speakAnswer;
+      booted.engine.statementHooks = AssistantMount.statementHooks;
+      booted.engine.verifyStatement = (seen) => App.page.verifyStatement(seen);
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
@@ -71,6 +73,15 @@ export class AssistantMount {
   static speakAnswer(text) {
     return App.page.speak(text);
   }
+
+  /**
+   * The runtime's hooks for signed statements: keep each one a website action returned,
+   * and attach the one a reference names when another site's action needs it.
+   */
+  static statementHooks = {
+    seen: (seen) => App.page.ledgerFor()?.seen(seen),
+    attach: (args, target) => App.page.ledgerFor()?.attach(args, target) ?? args,
+  };
 
   /**
    * Tell whether the chat needs the visitor's key before it can answer. This is the same

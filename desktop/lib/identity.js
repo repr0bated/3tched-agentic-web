@@ -305,7 +305,7 @@ export class IdentityClient {
   /**
    * Accept a signed answer from this identity, however it arrived.
    *
-   * :return: {ok: true, envelope, text, seq} or a refusal.
+   * :return: {ok: true, envelope, text, seq, eventHash} or a refusal.
    */
   async accept(envelope, text) {
     if (!this.binding) {
@@ -338,7 +338,7 @@ export class IdentityClient {
     if (!recorded.ok) {
       return fail(recorded.reason);
     }
-    return { ok: true, envelope, text, seq: envelope.seq };
+    return { ok: true, envelope, text, seq: envelope.seq, eventHash: event.event_hash };
   }
 
   /**

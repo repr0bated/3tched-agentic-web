@@ -1,0 +1,9 @@
+{
+  "note": "Northgate Calibration Lab's price list. Fictional, for the demo. The lab prices and signs quotes only from this file.",
+  "services": [
+    { "id": "torque_wrench", "name": "torque wrench calibration", "unit_cents": 8500, "currency": "USD", "turnaround_working_days": 3, "max_quantity": 50 },
+    { "id": "pressure_gauge", "name": "pressure gauge calibration", "unit_cents": 12000, "currency": "USD", "turnaround_working_days": 5, "max_quantity": 50 },
+    { "id": "digital_multimeter", "name": "digital multimeter calibration", "unit_cents": 6000, "currency": "USD", "turnaround_working_days": 2, "max_quantity": 50 },
+    { "id": "caliper", "name": "caliper calibration", "unit_cents": 4500, "currency": "USD", "turnaround_working_days": 2, "max_quantity": 50 }
+  ]
+}

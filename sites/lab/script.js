@@ -5,6 +5,8 @@
 // it falls back to ./identity/card.json and says plainly that nothing is connected. It
 // never shows a key, seal or head it has not verified.
 import { IdentityClient, WitnessStore } from "./identity/identity.js";
+import { StatementLedger } from "./identity/ledger.js";
+import { acceptHeldQuote, issueQuote } from "./identity/hire.js";
 
 /** The page object shared by the page script, site.js and site-actions.js. */
 export class App {
@@ -19,6 +21,63 @@ export class App {
     this.identity = null;
     this.refusal = null;
     this.client = client;
+    this.peers = [];
+    this.services = null;
+    this.ledger = null;
+  }
+
+  /**
+   * The identities this site's network pinned for the partner sites it calls, from the
+   * network's link_identities and link_labels.
+   *
+   * :param config: The network file's config.
+   * :return: [{base, principal, perspective_key, label}].
+   */
+  static peersFrom(config) {
+    const pins = config?.link_identities || {};
+    return Object.entries(pins).map(([ref, pin]) => ({
+      base: new URL("./", ref).href,
+      principal: pin.principal,
+      perspective_key: pin.perspective_key,
+      label: config.link_labels?.[ref] || pin.principal,
+    }));
+  }
+
+  /** Read one of this site's JSON files, in a browser or in the site's Node tests. */
+  static async readSiteJson(path) {
+    const url = new URL(path, import.meta.url);
+    if (url.protocol === "file:") {
+      const { readFile } = await import("node:fs/promises");
+      return JSON.parse(await readFile(url, "utf8"));
+    }
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`${path} returned HTTP ${response.status}`);
+    }
+    return response.json();
+  }
+
+  /** Read the pinned partner identities from this site's own network file. */
+  async loadPeers() {
+    try {
+      const manifest = await App.readSiteJson("./agent-manifest.json");
+      const network = await App.readSiteJson(manifest.networks[0].hocon);
+      this.peers = App.peersFrom(network.config || network);
+    } catch {
+      this.peers = [];
+    }
+  }
+
+  /** The record of signed statements this page's agents saw, once the client exists. */
+  ledgerFor() {
+    if (!this.ledger && this.client) {
+      this.ledger = new StatementLedger({
+        own: { base: this.client.base, principal: this.client.expectedPrincipal, label: this.card?.display_name || this.client.expectedPrincipal },
+        peers: this.peers,
+        witness: this.client.witness,
+      });
+    }
+    return this.ledger;
   }
 
   /**
@@ -45,6 +104,7 @@ export class App {
     } catch (error) {
       this.loadError = String(error.message || error);
     }
+    await this.loadPeers();
     await this.connect();
   }
 
@@ -146,6 +206,61 @@ export class App {
     this.identity.head = { ...head };
     this.render();
     return { ok: true, text: spoken.text, seq: spoken.seq, principal: spoken.envelope.principal };
+  }
+
+  /** Note the head after this identity spoke, and show it. */
+  afterSpeaking() {
+    const binding = this.client.binding;
+    if (this.identity && binding) {
+      this.identity.head = { ...this.client.witness.get(binding.principal, binding.perspective_key) };
+    }
+    this.render();
+  }
+
+  /**
+   * Price a job from this site's own list and sign the quote.
+   *
+   * :param service: A service id from identity/services.json.
+   * :param quantity: How many items.
+   * :return: {ok, ref, summary, quote, statement} or {ok: false, reason}.
+   */
+  async quote(service, quantity) {
+    if (!this.identity) {
+      return { ok: false, reason: this.getIdentity().reason || "The identity is not verified." };
+    }
+    if (!this.services) {
+      this.services = (await App.readSiteJson("./identity/services.json")).services;
+    }
+    const quoted = await issueQuote(this.client, this.services, service, quantity);
+    this.afterSpeaking();
+    return quoted;
+  }
+
+  /**
+   * Accept a partner's quote that this page's agents saw, by its reference, and sign the
+   * acceptance.
+   *
+   * :param ref: signed:<provider>:<seq>.
+   * :return: {ok, ref, summary, statement} or {ok: false, reason}.
+   */
+  async accept(ref) {
+    if (!this.identity) {
+      return { ok: false, reason: this.getIdentity().reason || "The identity is not verified." };
+    }
+    const accepted = await acceptHeldQuote(this.ledgerFor(), this.client, ref);
+    this.afterSpeaking();
+    return accepted;
+  }
+
+  /**
+   * Check a signed statement that a website action returned, for the chat.
+   *
+   * :param seen: {base, statement} from the runtime.
+   * :return: The ledger's verify() result.
+   */
+  async verifyStatement(seen) {
+    const ledger = this.ledgerFor();
+    return ledger ? ledger.verify(seen) : { ok: false, reason: "This page's identity has not loaded." };
   }
 
   /**

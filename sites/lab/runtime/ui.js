@@ -237,6 +237,8 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-msg.user{align-self:flex-end;background:var(--ns-user-bg,var(--ns-primary,#2563eb));color:var(--ns-user-fg,#fff)}
 .ns-msg.bot{align-self:flex-start;background:var(--ns-msgbg,#f1f3f5)}
 .ns-signed{margin-top:6px;font-size:11px;color:var(--ns-muted,#6b7280);font-family:ui-monospace,monospace}
+.ns-statement{margin-top:6px;padding:4px 6px;border-left:2px solid #c6892f;font-size:12px;font-family:ui-monospace,monospace}
+.ns-statement-refused{border-left-color:#b91c1c;color:#991b1b}
 .ns-msg.bot.ns-unsigned{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}
 .ns-turn-status{display:flex;align-items:center;gap:8px;max-width:min(85%,680px);min-width:0;white-space:normal;color:var(--ns-muted,#666)}
 .ns-turn-status-spinner{width:12px;height:12px;flex:0 0 12px;border:2px solid var(--ns-primary,#2563eb);border-top-color:transparent;border-radius:50%;animation:ns-spin .8s linear infinite}
@@ -657,6 +659,10 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     currentBot = null;
     const stream = engine.streamTurn(text, { interaction, slyData: { backend_token: "demo-customer-token-123" } });
     activeTurnStream = stream;
+    // 3tched edit: signed statements that website actions returned during this turn.
+    const statements = [];
+    const collectStatement = (e) => { if (e.detail?.kind === "signed_statement") statements.push(e.detail); };
+    trace.addEventListener("event", collectStatement);
     setTurnInputState(true);
     try {
       let result = null;
@@ -675,6 +681,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         if (!currentBot) currentBot = addBubble(msgs, "bot", "");
         currentBot.classList.add("ns-unsigned");
         currentBot.textContent = `Not spoken by this identity: ${spoken.reason}`;
+        await showStatements(engine, currentBot, statements);
         requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
         return true;
       }
@@ -689,6 +696,8 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         line.textContent = `Signed by ${spoken.principal}, chain event ${spoken.seq}`;
         currentBot.appendChild(line);
       }
+      if (clean) await showStatements(engine, currentBot, statements);
+      else if (statements.length) await showStatements(engine, addBubble(msgs, "bot", ""), statements);
       renderPresentation(msgs, result.presentation, runUserTurn, result.turnId);
       requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
     } catch (err) {
@@ -696,6 +705,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       addBubble(msgs, "bot", "⚠️ " + err.message);
     } finally {
       turnStatusController.clear();
+      trace.removeEventListener("event", collectStatement);
       if (activeTurnStream === stream) activeTurnStream = null;
       setTurnInputState(false);
       currentBot = null;
@@ -1547,6 +1557,26 @@ async function speakFinal(engine, text) {
     return { ok: false, reason: spoken?.reason || "the identity did not sign this answer" };
   } catch (error) {
     return { ok: false, reason: error?.message || String(error) };
+  }
+}
+
+// 3tched edit: show each signed statement of the turn under the answer, once the page has
+// verified it on its speaker's chain. What did not verify says so and why.
+async function showStatements(engine, bubble, statements) {
+  if (typeof engine.verifyStatement !== "function") return;
+  for (const seen of statements) {
+    let checked;
+    try {
+      checked = await engine.verifyStatement(seen);
+    } catch (error) {
+      checked = { ok: false, reason: error?.message || String(error) };
+    }
+    const line = document.createElement("div");
+    line.className = checked?.ok ? "ns-statement" : "ns-statement ns-statement-refused";
+    line.textContent = checked?.ok
+      ? `✓ Signed by ${checked.label}, chain event ${checked.seq}: ${checked.summary}`
+      : `✗ Not signed by ${checked?.label || "the site that answered"}: ${checked?.reason || "it did not verify"}`;
+    bubble.appendChild(line);
   }
 }
 

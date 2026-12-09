@@ -1,0 +1,7 @@
+{
+  "note": "The buyer sites that may ask this lab for signed quotes and bookings, by exact origin, with the identity each one speaks for. Hostnames are placeholders until step 7. The buyer's perspective key is read from its own door and checked against its chain.",
+  "buyers": [
+    { "origin": "https://caller.agents.3tched.com", "principal": "caller", "base": "https://caller.agents.3tched.com/", "label": "Caller" },
+    { "origin": "http://127.0.0.1:8080", "principal": "caller", "base": "http://127.0.0.1:8080/", "label": "Caller (local)" }
+  ]
+}
