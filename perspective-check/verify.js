@@ -74,8 +74,13 @@ async function checkEd25519(key, sig, bytes) {
       const good = await crypto.subtle.verify({ name: "Ed25519" }, publicKey, sig, bytes);
       ed25519Path.used = "webcrypto";
       return good;
-    } catch {
-      // No Ed25519 in this browser's Web Crypto: use the plain check below.
+    } catch (error) {
+      // Only a browser without Ed25519 in Web Crypto falls back to the plain check.
+      // Any other Web Crypto error refuses the signature.
+      if (!error || error.name !== "NotSupportedError") {
+        ed25519Path.used = "webcrypto";
+        return false;
+      }
     }
   }
   try {

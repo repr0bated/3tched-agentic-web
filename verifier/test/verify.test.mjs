@@ -112,3 +112,24 @@ test("without Web Crypto Ed25519, the plain check gives the same answers on Rust
     ed25519Path.forceJavaScript = false;
   }
 });
+
+test("a Web Crypto error other than missing Ed25519 refuses the signature instead of falling back", async () => {
+  const subtle = globalThis.crypto.subtle;
+  const original = subtle.importKey;
+  const s = vectors.speeches[0];
+  try {
+    subtle.importKey = async () => {
+      throw new DOMException("bad key", "DataError");
+    };
+    const result = await verifyEnvelope(s.envelope, s.text);
+    assert.equal(result.ok, false);
+    assert.equal(ed25519Path.used, "webcrypto");
+    subtle.importKey = async () => {
+      throw new DOMException("no Ed25519", "NotSupportedError");
+    };
+    assert.deepEqual(await verifyEnvelope(s.envelope, s.text), { ok: true });
+    assert.equal(ed25519Path.used, "javascript");
+  } finally {
+    subtle.importKey = original;
+  }
+});
