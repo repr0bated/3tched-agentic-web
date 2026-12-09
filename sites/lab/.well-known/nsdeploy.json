@@ -1,0 +1,17 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "lab_desk",
+      "front_man": "lab_desk",
+      "aliases": [
+        "lab_desk"
+      ],
+      "url": "lab_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

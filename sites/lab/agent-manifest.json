@@ -1,0 +1,66 @@
+{
+  "brand": "Northgate Calibration Lab",
+  "networks": [
+    {
+      "name": "lab_desk",
+      "front_man": "lab_desk",
+      "hocon": "./lab_desk.network.json",
+      "description": "Ask the Northgate Calibration Lab identity who it is and what it can prove about itself.",
+      "tags": ["agentified-website", "3tched-identity"],
+      "sample_queries": [
+        "Who are you?",
+        "Is your container connected yet?",
+        "Can you show me your chain head?",
+        "Can you book a calibration for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "lab_desk",
+    "front_man": "lab_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#111111"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "lab_desk",
+        "front_man": "lab_desk",
+        "aliases": ["lab_desk"],
+        "url": "lab_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {"mode": "browser-local"}
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": ["get_identity"]
+  }
+}
