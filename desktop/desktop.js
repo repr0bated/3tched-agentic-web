@@ -162,6 +162,13 @@ class Desktop {
         : { case: "tampered byte", refused: false, reason: "No identity on this origin verified to sign a line." };
     } else if (name === "unlistedOrigin") {
       result = await bench.unlistedOrigin(manifest, this.site.origin);
+    } else if (name === "compositionCycle") {
+      const config = await (await fetch(new URL(manifest.networks[0].hocon, this.site))).json();
+      const ref = Object.keys(config.link_labels || {})[0];
+      const folder = this.site.href.replace(/\/$/, "");
+      result = ref
+        ? await bench.compositionCycle(manifest, folder, ref)
+        : { case: "composition cycle", refused: false, reason: "This site's network lists no partner to call back." };
     } else if (name === "overBudget") {
       result = bench.overBudget();
     } else {

@@ -135,6 +135,10 @@ test("the desktop verifies, follows the chain and every attack is refused", { sk
   const unlisted = await bench.unlistedOrigin(manifest, "https://lab.example");
   assert.equal(unlisted.refused, true, unlisted.reason);
 
+  const cycle = await bench.compositionCycle(manifest, "https://caller.example", "https://lab.agents.3tched.com/lab_desk");
+  assert.equal(cycle.refused, true, cycle.reason);
+  assert.match(cycle.reason, /cycle/);
+
   const budget = bench.overBudget();
   assert.equal(budget.refused, true, budget.reason);
 
@@ -144,7 +148,7 @@ test("the desktop verifies, follows the chain and every attack is refused", { sk
 });
 
 test("the desktop's verifier copies match the repository's", async () => {
-  for (const name of ["identity.js", "verify.js", "keccak.js", "transcript.js"]) {
+  for (const name of ["identity.js", "verify.js", "ed25519.js", "keccak.js", "transcript.js"]) {
     const here = await readFile(new URL(`../lib/${name}`, import.meta.url), "utf8");
     const root = await readFile(new URL(`../../verifier/${name}`, import.meta.url), "utf8");
     assert.equal(here, root, `${name} differs from verifier/${name}`);

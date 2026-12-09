@@ -205,6 +205,29 @@ export class AttackBench {
   }
 
   /**
+   * Ask the runtime to call a partner that is already on the call chain: the partner
+   * called this site, which now tries to call the partner back.
+   *
+   * :param manifest: The calling site's agent-manifest.json (it lists the partner).
+   * :param origin: The calling site's folder URL, with no "/" at the end.
+   * :param ref: The partner network's address, as the calling network lists it.
+   * :return: {case, refused, reason}.
+   */
+  async compositionCycle(manifest, origin, ref) {
+    const { Engine, TraceBus } = this.runtime;
+    const engine = new Engine({ originUrl: origin, trace: new TraceBus() });
+    const Registry = engine.registry.constructor;
+    const partner = Registry.peerOf(ref, origin).key;
+    const self = Registry.keyOf(origin, manifest.networks[0].name);
+    try {
+      await engine.resolveRemote(ref, [partner, self], null, manifest, origin);
+      return { case: "composition cycle", refused: false, reason: "The runtime called back a partner already on the call chain." };
+    } catch (error) {
+      return { case: "composition cycle", refused: error.code === "COMPOSITION_CYCLE", reason: error.message };
+    }
+  }
+
+  /**
    * Spend the runtime's per-query limit on partner calls, then try one more.
    *
    * :return: {case, refused, reason}.

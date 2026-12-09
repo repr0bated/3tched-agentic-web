@@ -88,7 +88,7 @@ export async function inputsFor(dir) {
   const peers = [...(manifest.allowed_peers || [])];
   for (const net of manifest.networks || []) {
     const hocon = await readFile(join(dir, net.hocon), "utf8").then(JSON.parse, () => null);
-    for (const link of Object.keys((hocon && hocon.metadata && hocon.metadata.link_labels) || {})) {
+    for (const link of Object.keys((hocon && hocon.link_labels) || {})) {
       peers.push(link);
     }
   }
