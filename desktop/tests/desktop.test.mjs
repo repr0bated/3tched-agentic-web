@@ -59,6 +59,10 @@ async function olderCopy(upto) {
     const described = await (await fetch(new URL("api/perspective", BASE))).json();
     const events = described.events.filter((e) => e.event_id <= upto);
     const last = events[events.length - 1];
+    if (!last) {
+      res.writeHead(500).end(JSON.stringify({ error: `no events up to ${upto}` }));
+      return;
+    }
     let body;
     if (url.pathname === "/api/perspective") {
       body = { ...described, events };
@@ -89,7 +93,6 @@ async function waitFor(check, what) {
 test("the desktop verifies, follows the chain and every attack is refused", { skip: !existsSync(SPIKE) }, async (t) => {
   const child = spawn(SPIKE, [], { stdio: "ignore" });
   t.after(() => child.kill());
-  await waitFor(() => true, "start");
   for (let i = 0; i < 50; i += 1) {
     try {
       await fetch(new URL("api/perspective/head", BASE));

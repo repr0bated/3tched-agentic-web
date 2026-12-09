@@ -57,7 +57,11 @@ export class ChainWatch {
     this.Source = Source;
     this.source = null;
     const { principal, perspective_key: key } = client.binding;
-    this.head = { ...client.witness.get(principal, key) };
+    const head = client.witness.get(principal, key);
+    if (!head) {
+      throw new Error("ChainWatch needs a client whose load() witnessed a head.");
+    }
+    this.head = { ...head };
   }
 
   /** Open the stream after the witnessed head. */

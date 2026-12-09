@@ -201,3 +201,15 @@ test("against the real perspective routes: speak, verify, and refuse a forged an
   const again = new IdentityClient(base, { witness });
   assert.equal((await again.load()).ok, true);
 });
+
+test("an events reply with no head or events is refused, not thrown", async () => {
+  const door = fakeDoor(vectors.events);
+  const client = new IdentityClient(BASE, { fetch: door.fetch, principal: "lab" });
+  assert.equal((await client.load()).ok, true);
+  for (const body of [{ head: null, events: [] }, { head: { principal: "lab" } }, null]) {
+    client.fetch = async () => new Response(JSON.stringify(body), { status: 200 });
+    const synced = await client.sync();
+    assert.equal(synced.ok, false);
+    assert.match(synced.reason, /without a head or events/);
+  }
+});
