@@ -8,7 +8,7 @@ records it on its Keccak-256 chain, and the page shows only what verifies.
 | Path | What it is |
 | --- | --- |
 | `spec/x-3tched-identity.md` | The identity extension (draft v1) |
-| `verifier/` | Browser verifier: Ed25519 via Web Crypto, Keccak-256 chain links, no dependencies |
+| `verifier/` | Browser verifier: Ed25519 via Web Crypto, Keccak-256 chain links, no dependencies; `identity.js` adds the witness store and refuses stale copies and forks |
 | `perspective-check/` | Page the container's door serves to verify a line it signed, in a real browser |
 | `sites/lab/` | The lab identity site (agentified with the agentify-website skill) |
 | `tools/` | Browser checks (Playwright) and a Node runner for the check page |

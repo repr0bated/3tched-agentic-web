@@ -1,7 +1,7 @@
 // Registers this identity site's operations with the agent runtime.
 import { App } from "./script.js";
 
-/** The site's actions: for the skeleton, one read of the identity card. */
+/** The site's actions: reads of what this browser verified about the identity. */
 class SiteActions {
   /**
    * Register every site action with the runtime.
@@ -10,6 +10,7 @@ class SiteActions {
    */
   static registerActions(actions) {
     actions.register(SiteActions.getIdentityAction());
+    actions.register(SiteActions.chainHeadAction());
   }
 
   /**
@@ -20,10 +21,25 @@ class SiteActions {
   static getIdentityAction() {
     return {
       name: "get_identity",
-      description: "Read the identity card this site publishes: who the identity is and whether its container is connected. Call it before answering any question about who you are or what you can prove.",
+      description: "Read what this browser verified about the identity: its principal, perspective key, WireGuard key fingerprint and chain head, or, when no container answered, the published card and why. Call it before answering any question about who you are or what you can prove.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: () => App.page.getIdentity(),
+    };
+  }
+
+  /**
+   * Describe the read action that checks the chain head again.
+   *
+   * :return: The action definition.
+   */
+  static chainHeadAction() {
+    return {
+      name: "chain_head",
+      description: "Check the identity's chain head again, in this browser: the latest event number and its hash, verified to extend everything this browser saw before. Call it when asked for the current chain head or whether the identity is still the same one.",
+      effect: "read",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      execute: () => App.page.chainHead(),
     };
   }
 }

@@ -1,10 +1,7 @@
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
 // The page needs the mount markup from assistant-section.html.
-// TODO: import the class the page script exports, which reviewDetails() below uses.
-// Use the URL index.html loads it from; on a site with several modules, the module that
-// keeps the page object. Delete the import if reviewDetails() does not need it, as in
-// live URL mode.
+// The page object: speakAnswer() below has the identity sign each answer.
 import { App } from "./script.js";
 
 /**
@@ -47,6 +44,8 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      // Only answers the identity signed and recorded are shown (runtime/ui.js).
+      booted.engine.speakAnswer = AssistantMount.speakAnswer;
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
@@ -61,6 +60,16 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * Have this site's identity sign a final answer before the chat shows it.
+   *
+   * :param text: The answer the agents wrote.
+   * :return: {ok: true, text, seq, principal} once verified, else {ok: false, reason}.
+   */
+  static speakAnswer(text) {
+    return App.page.speak(text);
   }
 
   /**

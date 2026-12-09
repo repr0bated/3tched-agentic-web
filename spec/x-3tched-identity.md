@@ -184,8 +184,19 @@ Anything else MUST be shown as "not spoken by this identity", with the reason. C
   refused.
 - Two different hashes at the same `seq` are a **fork**. The first one witnessed stands;
   the other MUST be refused.
+- A longer chain that does not hold the witnessed `(seq, hash)` rewrote history, and is a
+  fork too.
+- On first contact the witness verifies the whole chain from genesis, and its first event
+  MUST be the `bind` event recording the binding the identity publishes. After that it
+  fetches only the events after its witnessed head and checks they link to it.
+- A chain whose last event is a handoff is shown as moved, not as speaking.
 - When two identities talk, each SHOULD record the other's head in its own chain, so any
   later peer can catch a rollback.
+
+A page that speaks for an identity shows a final answer only after the identity signed
+that exact text, the envelope verified against the binding, and the event that recorded
+it verified on a chain extending the witnessed head. Otherwise it shows "Not spoken by this
+identity" and the reason (`verifier/identity.js`, `sites/lab/runtime/ui.js`).
 
 Moving an identity is allowed, and the chain records it:
 
@@ -209,7 +220,8 @@ issued identity as `issued` (`null` when the container holds none).
 | --- | --- |
 | Binding, envelope, chain events, the two routes, checks 1 to 5 | Implemented and tested (step 2): odbus-verified `op-identity::perspective`, `op-grpc-bridge::perspective_door`, `verifier/verify.js` |
 | Persistent perspective chain, key created at genesis, start-up refusals, head route, events and stream with `after` (sections 7, 7a) | Implemented and tested (step 5) |
-| Witness store, stale-copy and fork refusal (check 6) | Step 8 |
+| Witness store, stale-copy and fork refusal (check 6), signed-only answers in the lab site | Implemented and tested (step 8): `verifier/identity.js`, `sites/lab` |
+| Perspective key on a peer's consent card, reads across origins through the partner's bridge | Step 8, next |
 | Handoff on export, import only on the named host, issued-identity check at bring-up (section 10) | Implemented and tested (step 6) |
 | Manifest block in a live site | Step 7 |
 

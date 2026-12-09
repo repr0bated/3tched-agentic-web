@@ -236,6 +236,8 @@ fieldset.ns-w-row{min-width:0;margin:0;padding:0;border:0}
 .ns-msg{max-width:85%;padding:8px 12px;border-radius:var(--ns-radius,12px);white-space:pre-wrap;line-height:1.4}
 .ns-msg.user{align-self:flex-end;background:var(--ns-user-bg,var(--ns-primary,#2563eb));color:var(--ns-user-fg,#fff)}
 .ns-msg.bot{align-self:flex-start;background:var(--ns-msgbg,#f1f3f5)}
+.ns-signed{margin-top:6px;font-size:11px;color:var(--ns-muted,#6b7280);font-family:ui-monospace,monospace}
+.ns-msg.bot.ns-unsigned{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}
 .ns-turn-status{display:flex;align-items:center;gap:8px;max-width:min(85%,680px);min-width:0;white-space:normal;color:var(--ns-muted,#666)}
 .ns-turn-status-spinner{width:12px;height:12px;flex:0 0 12px;border:2px solid var(--ns-primary,#2563eb);border-top-color:transparent;border-radius:50%;animation:ns-spin .8s linear infinite}
 .ns-turn-status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
@@ -665,11 +667,28 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       if (!result) throw new Error("The agent turn ended without a result.");
       turnStatusController.finalAnswerStarted();
       const clean = visibleText(result.text);
+      // 3tched edit: with engine.speakAnswer set, an answer is shown only after the
+      // identity signed this exact text and recorded it on its chain. Anything else shows
+      // why it was refused, and the turn's widgets are not shown either.
+      const spoken = clean && typeof engine.speakAnswer === "function" ? await speakFinal(engine, clean) : null;
+      if (spoken && !spoken.ok) {
+        if (!currentBot) currentBot = addBubble(msgs, "bot", "");
+        currentBot.classList.add("ns-unsigned");
+        currentBot.textContent = `Not spoken by this identity: ${spoken.reason}`;
+        requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
+        return true;
+      }
       // Always show the cleaned text — never the raw answer or retained streamed text
       // (which could be an AAOSA envelope / cruse-ui JSON). Empty is fine: widgets carry the turn.
       if (!currentBot) currentBot = addBubble(msgs, "bot", clean);
       renderMarkdown(currentBot, clean);
       if (!clean) currentBot.remove();
+      if (spoken) {
+        const line = document.createElement("div");
+        line.className = "ns-signed";
+        line.textContent = `Signed by ${spoken.principal}, chain event ${spoken.seq}`;
+        currentBot.appendChild(line);
+      }
       renderPresentation(msgs, result.presentation, runUserTurn, result.turnId);
       requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
     } catch (err) {
@@ -1514,6 +1533,18 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     if (manifest.welcome.message && greet) greet.textContent = manifest.welcome.message;
     const welcome = renderWidget(msgs, { ...manifest.welcome.widget, id: "welcome" }, runUserTurn, "welcome");
     welcome.dataset.welcome = "true";
+  }
+}
+
+// 3tched edit: ask the site's identity to speak the final answer. Only a result that says
+// it verified this exact text counts as signed.
+async function speakFinal(engine, text) {
+  try {
+    const spoken = await engine.speakAnswer(text);
+    if (spoken?.ok && spoken.text === text && Number.isSafeInteger(spoken.seq)) return spoken;
+    return { ok: false, reason: spoken?.reason || "the identity did not sign this answer" };
+  } catch (error) {
+    return { ok: false, reason: error?.message || String(error) };
   }
 }
 

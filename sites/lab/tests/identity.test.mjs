@@ -2,6 +2,8 @@
 // and a scripted model. Run from this folder's parent: node --test "lab/tests/*.test.mjs"
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import test from "node:test";
 import { ActionRegistry } from "../runtime/actions.js";
 import { AgentNetwork, validateNetwork } from "../runtime/kernel.js";
@@ -13,6 +15,7 @@ import { ScriptedModel } from "./scripted_model.mjs";
 const NETWORK_NAME = "lab_desk";
 const BASE = "http://localhost:8080";
 const CALL_BUDGET = 16000;
+const SPIKE = process.env.SPIKE_DOOR || new URL("../../../door-check/target/debug/spike_door", import.meta.url).pathname;
 
 globalThis.document = StubDocument.fromHtml(await readFile(new URL("../index.html", import.meta.url), "utf8"), `${BASE}/`);
 const card = JSON.parse(await readFile(new URL("../identity/card.json", import.meta.url), "utf8"));
@@ -62,7 +65,7 @@ class IdentitySiteTest {
     assert.equal(loaded.manifest.peer_policy.mode, "closed");
   }
 
-  /** The page and the bridge both offer get_identity, and only as a read. */
+  /** The page offers get_identity and chain_head as reads; the bridge shares get_identity. */
   static async testActionsMatchManifest() {
     const loaded = await IdentitySiteTest.load();
     const registry = await IdentitySiteTest.registry();
@@ -72,6 +75,70 @@ class IdentitySiteTest {
     const shared = [];
     await bridge.registerActions({ register: shared.push.bind(shared) });
     assert.deepEqual(shared.map((d) => [d.name, d.effect, d.availability]), [["get_identity", "read", "bridge"]]);
+  }
+
+  /** With no container answering, the card is offered as unverified, with the reason. */
+  static async testUnreachableContainerFallsBackToCard() {
+    const client = { load: async () => ({ ok: false, kind: "unreachable", reason: "The identity could not be reached: offline" }) };
+    const page = new App({ client });
+    page.useCard(card);
+    await page.connect();
+    const known = page.getIdentity();
+    assert.equal(known.ok, true);
+    assert.equal(known.verified, false);
+    assert.match(known.reason, /could not be reached/);
+    const spoken = await page.speak("Hello.");
+    assert.equal(spoken.ok, false);
+    assert.equal((await page.chainHead()).ok, false);
+  }
+
+  /** A container that answers but fails verification is refused, never shown as the card. */
+  static async testRefusedContainerIsNotShown() {
+    const client = { load: async () => ({ ok: false, kind: "fork", reason: "Fork: event 3 differs." }) };
+    const page = new App({ client });
+    page.useCard(card);
+    await page.connect();
+    const known = page.getIdentity();
+    assert.deepEqual(known, { ok: false, reason: "Fork: event 3 differs." });
+  }
+
+  /** Against the real perspective routes: the page verifies, speaks and checks its head. */
+  static async testAgainstRealRoutes(t) {
+    const child = spawn(SPIKE, [], { stdio: "ignore" });
+    t.after(() => child.kill());
+    const base = "http://127.0.0.1:8098/";
+    for (let i = 0; i < 50; i += 1) {
+      try {
+        await fetch(`${base}api/perspective/head`);
+        break;
+      } catch {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }
+    const { IdentityClient } = await import("../identity/identity.js");
+    const page = new App({ client: new IdentityClient(base, { principal: "lab" }) });
+    page.useCard(card);
+    await page.connect();
+    const known = page.getIdentity();
+    assert.equal(known.ok, true, known.reason);
+    assert.equal(known.verified, true);
+    assert.equal(known.identity.principal, "lab");
+    assert.match(known.identity.wireguard_key_fingerprint, /^[0-9a-f]{64}$/);
+    const spoken = await page.speak("I am the Northgate Calibration Lab identity.");
+    assert.equal(spoken.ok, true, spoken.reason);
+    const head = await page.chainHead();
+    assert.equal(head.ok, true, head.reason);
+    assert.equal(head.head.seq, spoken.seq);
+    assert.match(document.querySelector("#identity-card").textContent, /verified in this browser/);
+  }
+
+  /** The copies of the verifier in this site match the repository's verifier. */
+  static async testVerifierCopiesMatch() {
+    for (const name of ["identity.js", "verify.js", "keccak.js"]) {
+      const site = await readFile(new URL(`../identity/${name}`, import.meta.url), "utf8");
+      const root = await readFile(new URL(`../../../verifier/${name}`, import.meta.url), "utf8");
+      assert.equal(site, root, `${name} differs from verifier/${name}`);
+    }
   }
 
   /** Before the card loads, the read refuses with a reason instead of inventing one. */
@@ -109,7 +176,11 @@ class IdentitySiteTest {
 }
 
 test("network is valid, grounded and says what it cannot do yet", IdentitySiteTest.testNetworkIsValid);
-test("page and bridge offer get_identity as a read", IdentitySiteTest.testActionsMatchManifest);
+test("page offers get_identity and chain_head as reads", IdentitySiteTest.testActionsMatchManifest);
 test("the read refuses before the card loads", IdentitySiteTest.testReadRefusesBeforeLoad);
+test("with no container, the card is offered unverified", IdentitySiteTest.testUnreachableContainerFallsBackToCard);
+test("a refused container is not shown as the card", IdentitySiteTest.testRefusedContainerIsNotShown);
+test("the site's verifier copies match the repository's", IdentitySiteTest.testVerifierCopiesMatch);
+test("against the real perspective routes", { skip: !existsSync(SPIKE) }, IdentitySiteTest.testAgainstRealRoutes);
 test("front agent reads the identity card through its website tool", IdentitySiteTest.testFrontAgentReadsCard);
 test("greeting and page card are filled in", IdentitySiteTest.testPageIsFilledIn);

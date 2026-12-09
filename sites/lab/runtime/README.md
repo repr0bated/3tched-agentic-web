@@ -125,6 +125,12 @@ in `agent-manifest.json` (ignored when `mock` is true). Then:
   the Provider URL box holds `base_url` clears the box, which means `byok_router`, and
   the model check before Save and start skips a keyed request to `base_url`.
 - `in-use-line.js` says the site pays and shows no key.
+- `ui.js` shows a final answer only after the site's identity signed it, when the site
+  sets `engine.speakAnswer(text)`. That function must return `{ok: true, text, seq,
+  principal}` only for an answer it verified as signed over this exact text and recorded
+  on the identity's chain, and `{ok: false, reason}` otherwise. A refused answer shows
+  "Not spoken by this identity" with the reason, and its widgets are not shown. A site
+  that does not set it is unchanged.
 
 Added files:
 

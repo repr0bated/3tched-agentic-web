@@ -9,7 +9,7 @@
       "tags": ["agentified-website", "3tched-identity"],
       "sample_queries": [
         "Who are you?",
-        "Is your container connected yet?",
+        "What is your perspective key?",
         "Can you show me your chain head?",
         "Can you book a calibration for me?"
       ]
@@ -61,6 +61,6 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_identity"]
+    "agentTools": ["get_identity", "chain_head"]
   }
 }
