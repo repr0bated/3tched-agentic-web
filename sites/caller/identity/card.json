@@ -1,0 +1,6 @@
+{
+  "status": "skeleton",
+  "principal": "caller",
+  "display_name": "Harbor Fabrication",
+  "note": "Skeleton card. The container that holds this identity is not connected yet, so there is no perspective key, seal check or chain head to show."
+}

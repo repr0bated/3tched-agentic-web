@@ -137,6 +137,19 @@ in `agent-manifest.json` (ignored when `mock` is true). Then:
   network's `x-3tched-identity` block publishes the same principal and perspective key
   (`peerIdentityRefusal`). `ui.js` shows the principal and the first 8 characters of the
   perspective key on the consent card.
+- `engine.js` passes `engine.statementHooks` to every agent as `ctx.statementHooks`.
+  A site sets it to `{seen(seen), attach(args, target)}`. Before `runner.js` runs a
+  website action, it passes the arguments through `attach(args, {base, action})`, so the
+  page can swap a `signed:<principal>:<seq>` reference it holds for the signed statement
+  (an action on another site's bridge gets `{envelope, text}` as JSON; the page's own
+  actions get the reference unchanged). After the action, each succeeded result with a
+  `statement: {envelope, text}` is noted on the trace as `signed_statement` and passed to
+  `seen({base, network, action, statement})`. Without hooks, nothing changes.
+- `ui.js` collects the turn's `signed_statement` events and, when the site sets
+  `engine.verifyStatement(seen)`, shows each under the answer once the page checked it:
+  "✓ Signed by <label>, chain event N: <summary>", or "✗ Not signed by ..." with the
+  reason. The page checks each against the speaker's chain and the perspective key it
+  pinned for that site; the model never sees or copies a signature.
 
 Added files:
 

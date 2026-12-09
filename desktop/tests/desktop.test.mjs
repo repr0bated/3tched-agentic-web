@@ -12,7 +12,7 @@ import { WitnessStore } from "../lib/identity.js";
 
 const SPIKE = process.env.SPIKE_DOOR || new URL("../../door-check/target/debug/spike_door", import.meta.url).pathname;
 const BASE = "http://127.0.0.1:8098/";
-const LAB = new URL("../../sites/lab/", import.meta.url);
+const SITE = new URL("../../sites/caller/", import.meta.url);
 
 /** A small EventSource for Node: reads the SSE stream with fetch. */
 class NodeEventSource {
@@ -115,8 +115,8 @@ test("the desktop verifies, follows the chain and every attack is refused", { sk
   await waitFor(() => rows.filter((r) => r.ok).length >= 2, "two chain rows");
   assert.deepEqual(rows.slice(-2).map((r) => [r.seq, r.op, r.ok]), [[first.seq, "speak", true], [second.seq, "speak", true]]);
 
-  const runtime = await import(new URL("runtime/index.js", LAB));
-  const runner = await import(new URL("runtime/runner.js", LAB));
+  const runtime = await import(new URL("runtime/index.js", SITE));
+  const runner = await import(new URL("runtime/runner.js", SITE));
   const bench = new AttackBench({ witness, runtime, runner });
 
   const clone = await olderCopy(first.seq - 1);
@@ -128,15 +128,15 @@ test("the desktop verifies, follows the chain and every attack is refused", { sk
   const tampered = await bench.tamperedByte(lab.client, second);
   assert.equal(tampered.refused, true, tampered.reason);
 
-  const manifest = JSON.parse(await readFile(new URL("agent-manifest.json", LAB), "utf8"));
+  const manifest = JSON.parse(await readFile(new URL("agent-manifest.json", SITE), "utf8"));
   const unlisted = await bench.unlistedOrigin(manifest, "https://lab.example");
   assert.equal(unlisted.refused, true, unlisted.reason);
 
   const budget = bench.overBudget();
   assert.equal(budget.refused, true, budget.reason);
 
-  const config = JSON.parse(await readFile(new URL("lab_desk.network.json", LAB), "utf8"));
-  const invalid = bench.invalidNetwork(config, "lab_desk");
+  const config = JSON.parse(await readFile(new URL("caller_desk.network.json", SITE), "utf8"));
+  const invalid = bench.invalidNetwork(config, "caller_desk");
   assert.equal(invalid.refused, true, invalid.reason);
 });
 

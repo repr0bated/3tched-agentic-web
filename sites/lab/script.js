@@ -1,4 +1,4 @@
-// Northgate Calibration Lab identity site.
+// A 3tched identity site (the same script serves the lab and the caller).
 // The page asks its own container, through the door's perspective routes, who it is, and
 // shows only what it verified in this browser: the binding, the chain from genesis and the
 // head this browser has witnessed. When no container answers (a static copy of the site),
@@ -7,6 +7,7 @@
 import { IdentityClient, WitnessStore } from "./identity/identity.js";
 import { StatementLedger } from "./identity/ledger.js";
 import { acceptHeldQuote, issueQuote } from "./identity/hire.js";
+import { parseRef, readStatement, summarize } from "./identity/statements.js";
 
 /** The page object shared by the page script, site.js and site-actions.js. */
 export class App {
@@ -250,6 +251,46 @@ export class App {
     const accepted = await acceptHeldQuote(this.ledgerFor(), this.client, ref);
     this.afterSpeaking();
     return accepted;
+  }
+
+  /**
+   * Describe a statement this page's agents saw, by its reference, for a confirmation
+   * dialog. It does not verify; the action that uses the statement does.
+   *
+   * :param ref: signed:<principal>:<seq>.
+   * :return: {ok: true, from, summary} or {ok: false, reason}.
+   */
+  heldStatement(ref) {
+    const parsed = parseRef(ref);
+    if (!parsed.ok) {
+      return parsed;
+    }
+    const held = this.ledger?.held.get(ref);
+    if (!held) {
+      return { ok: false, reason: `This page holds no statement ${ref} from this conversation.` };
+    }
+    const read = readStatement(held.statement.text);
+    if (!read.ok) {
+      return read;
+    }
+    const peer = this.peers.find((p) => new URL(p.base).href === new URL(held.base).href);
+    return { ok: true, from: peer ? peer.label : held.base, summary: summarize(read.statement) };
+  }
+
+  /**
+   * The partner sites this identity's network calls, as pinned in its network file.
+   *
+   * :return: {partners: [{name, link, principal, perspective_key_pinned}]}.
+   */
+  partners() {
+    return {
+      partners: this.peers.map((peer) => ({
+        name: peer.label,
+        link: peer.base,
+        principal: peer.principal,
+        perspective_key_pinned: Boolean(peer.perspective_key),
+      })),
+    };
   }
 
   /**

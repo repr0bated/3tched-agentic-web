@@ -87,11 +87,27 @@ class Desktop {
       });
       this.engine = booted.engine;
       this.engine.speakAnswer = (text) => this.speak(text);
+      await this.wireStatements();
       booted.trace.addEventListener("event", (event) => this.discovery(event.detail));
       status.textContent = "Assistant ready. Answers show only once the identity signs them.";
     } catch (error) {
       status.textContent = `The assistant could not load: ${error.message}`;
     }
+  }
+
+  /**
+   * Hand the conversation's signed statements to the caller site's page object, the same
+   * one its accept_quote action uses, so quotes are checked against the pinned keys,
+   * shown as verified or refused, and attached when the lab books.
+   */
+  async wireStatements() {
+    const { App } = await import(new URL("script.js", this.site).href);
+    const page = App.page;
+    this.engine.statementHooks = {
+      seen: (seen) => page.ledgerFor()?.seen(seen),
+      attach: (args, target) => page.ledgerFor()?.attach(args, target) ?? args,
+    };
+    this.engine.verifyStatement = (seen) => page.verifyStatement(seen);
   }
 
   /**

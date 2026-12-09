@@ -5,5 +5,5 @@
     { "id": "lab", "label": "Northgate Calibration Lab (B)", "base": "https://lab.agents.3tched.com/", "principal": "lab" }
   ],
   "clone": { "label": "Clone host: an older export of B", "base": "https://clone.agents.3tched.com/", "principal": "lab" },
-  "conversation": { "site": "../sites/lab/" }
+  "conversation": { "site": "../sites/caller/" }
 }

@@ -1,0 +1,17 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "caller_desk",
+      "front_man": "caller_desk",
+      "aliases": [
+        "caller_desk"
+      ],
+      "url": "caller_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

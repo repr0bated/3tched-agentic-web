@@ -1,0 +1,6 @@
+:root { --ns-primary: #111111; --ns-accent: #6B7280; }
+body { margin: 0; background: #FAFAF8; color: #111111; font-family: "IBM Plex Serif", Georgia, serif; }
+header, main { max-width: 56rem; margin: 0 auto; padding: 1rem 1.5rem; }
+h1, h2 { font-weight: 600; }
+#identity-card { font-family: "JetBrains Mono", "IBM Plex Mono", monospace; font-size: 0.9rem; }
+#identity-card { white-space: pre-line; }

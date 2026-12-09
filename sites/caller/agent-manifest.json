@@ -1,0 +1,80 @@
+{
+  "brand": "Harbor Fabrication",
+  "networks": [
+    {
+      "name": "caller_desk",
+      "front_man": "caller_desk",
+      "hocon": "./caller_desk.network.json",
+      "description": "Harbor Fabrication's buying desk: gets signed calibration quotes from Northgate Calibration Lab, checks them on the lab's chain, signs the acceptance and books the work.",
+      "tags": [
+        "agentified-website",
+        "3tched-identity"
+      ],
+      "sample_queries": [
+        "Get a quote for calibrating 3 torque wrenches from Northgate.",
+        "Accept that quote and book it.",
+        "Who are you?",
+        "Can you show me your chain head?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://lab.agents.3tched.com"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the partner sites in allowed_peers after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "caller_desk",
+    "front_man": "caller_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#111111"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "caller_desk",
+        "front_man": "caller_desk",
+        "aliases": [
+          "caller_desk"
+        ],
+        "url": "caller_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_identity",
+      "chain_head",
+      "accept_quote",
+      "partners"
+    ]
+  }
+}
