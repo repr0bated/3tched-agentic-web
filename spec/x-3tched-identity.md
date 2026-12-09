@@ -187,10 +187,21 @@ Anything else MUST be shown as "not spoken by this identity", with the reason. C
 - When two identities talk, each SHOULD record the other's head in its own chain, so any
   later peer can catch a rollback.
 
-Moving an identity is allowed: export it, stop the original, import it elsewhere, and the
-chain continues. An imported container MUST refuse to start when its seal (SID1), its
-IID1 envelope or its chain checkpoint fails, or when the checkpoint is behind committed
-state.
+Moving an identity is allowed, and the chain records it:
+
+- **Export** records an `export` event (a handoff) as the chain's last event, with `{"to": "<host label>"}`.
+  A chain whose last event is a handoff MUST NOT speak.
+- **Import** on the named host records an `import` event with `{"host": "<host label>"}`
+  right after the handoff, and the identity speaks again from there. A chain that was
+  never exported MUST NOT be imported, because the original may still be live.
+- An old copy that resumes anyway either sits behind the witnessed head (a stale copy) or
+  writes a different event at a sequence witnesses already hold (a fork), and witnesses
+  refuse it.
+
+At bring-up, when the container holds its decoy-issued identity (IID1), it MUST verify for
+exactly the WireGuard key in the binding, and an installed SID1 MUST be that same
+identity, or the identity does not speak. `GET /api/perspective` reports the verified
+issued identity as `issued` (`null` when the container holds none).
 
 ## 11. Status of this draft
 
@@ -199,7 +210,7 @@ state.
 | Binding, envelope, chain events, the two routes, checks 1 to 5 | Implemented and tested (step 2): odbus-verified `op-identity::perspective`, `op-grpc-bridge::perspective_door`, `verifier/verify.js` |
 | Persistent perspective chain, key created at genesis, start-up refusals, head route, events and stream with `after` (sections 7, 7a) | Implemented and tested (step 5) |
 | Witness store, stale-copy and fork refusal (check 6) | Step 8 |
-| Bring-up gate on import | Step 6 |
+| Handoff on export, import only on the named host, issued-identity check at bring-up (section 10) | Implemented and tested (step 6) |
 | Manifest block in a live site | Step 7 |
 
 ## 12. Test vectors

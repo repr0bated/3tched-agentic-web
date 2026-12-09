@@ -12,6 +12,12 @@ pub mod container_ui_door {
             || name.starts_with("x-opdbus-identity-") || name.starts_with("x-opdbus-verified-")
     }
 }
+pub mod runtime_identity_owner {
+    /// Stub: the real check verifies the container's IID1 against the decoy trust store.
+    pub fn own_issued_identity(_key: &str) -> anyhow::Result<Option<op_identity::sealed_id::SealedId>> {
+        Ok(None)
+    }
+}
 #[path = "/home/claude/odbus-verified/crates/op-grpc-bridge/src/perspective_door.rs"]
 pub mod perspective_door;
 
