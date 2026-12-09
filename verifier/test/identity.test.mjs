@@ -68,6 +68,21 @@ test("each signed answer is accepted only with its text and its chain event", as
   assert.match(changed.reason, /differs from the text/);
 });
 
+test("an older answer is matched inside the history this browser already holds", async () => {
+  const door = fakeDoor(vectors.events);
+  const client = new IdentityClient(BASE, { fetch: door.fetch });
+  assert.equal((await client.load()).ok, true);
+  for (const speech of vectors.speeches) {
+    const accepted = await client.accept(speech.envelope, speech.text);
+    assert.equal(accepted.ok, true, accepted.reason);
+  }
+  const forked = clone(vectors.events);
+  forked[1].canonical = forked[1].canonical.replace("lab_desk", "lab_desc");
+  door.state.events = forked;
+  const refused = await client.accept(vectors.speeches[0].envelope, vectors.speeches[0].text);
+  assert.equal(refused.ok, false);
+});
+
 test("an answer whose event is not on the chain yet is refused", async () => {
   const door = fakeDoor(vectors.events.slice(0, 1));
   const client = new IdentityClient(BASE, { fetch: door.fetch });

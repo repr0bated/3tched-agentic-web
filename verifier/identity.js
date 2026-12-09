@@ -326,15 +326,54 @@ export class IdentityClient {
     if (envelope.seq > witnessed.seq) {
       return fail(`No chain event ${envelope.seq} to match the answer.`);
     }
-    const event = synced.parsed.find((e) => e.event_id === envelope.seq);
+    let event = synced.parsed.find((e) => e.event_id === envelope.seq);
     if (!event) {
-      return fail(`Event ${envelope.seq} is older than this browser's last check, so it cannot be matched here.`, "stale");
+      const range = await this.range(envelope.seq, envelope.prev, witnessed);
+      if (!range.ok) {
+        return range;
+      }
+      event = range.parsed[0];
     }
     const recorded = verifyRecorded(envelope, event);
     if (!recorded.ok) {
       return fail(recorded.reason);
     }
     return { ok: true, envelope, text, seq: envelope.seq };
+  }
+
+  /**
+   * Fetch the events from one sequence up to the witnessed head and check that they link
+   * from the given hash to exactly that head, so an older event is matched inside the
+   * history this browser already holds.
+   *
+   * :param from: The first event wanted.
+   * :param prev: The hash that event must link to.
+   * :param witnessed: The witnessed head {seq, hash}.
+   * :return: {ok: true, parsed} or a refusal.
+   */
+  async range(from, prev, witnessed) {
+    const events = [];
+    let after = from - 1;
+    for (let page = 0; page < MAX_PAGES && after < witnessed.seq; page += 1) {
+      const body = await this.getJson(`api/perspective/events?after=${after}`);
+      const wanted = body.events.filter((e) => e.event_id <= witnessed.seq);
+      events.push(...wanted);
+      if (!body.events.length || wanted.length < body.events.length || body.events.length < PAGE_LIMIT) {
+        break;
+      }
+      after = body.events[body.events.length - 1].event_id;
+    }
+    const chain = verifyChain(events, prev);
+    if (!chain.ok) {
+      return fail(`The identity's chain does not verify: ${chain.reason}`);
+    }
+    if (!chain.head || chain.head.seq !== witnessed.seq || chain.head.hash !== witnessed.hash) {
+      return fail(`Fork: event ${from} does not lead to the head this browser already saw.`, "fork");
+    }
+    if (chain.parsed[0].event_id !== from) {
+      return fail(`No chain event ${from} to match the answer.`);
+    }
+    return { ok: true, parsed: chain.parsed };
   }
 
   /**
