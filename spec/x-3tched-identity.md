@@ -117,7 +117,7 @@ container is the identity, and a caller can never choose who it runs as.
 
 | Route | Returns |
 | --- | --- |
-| `GET /api/perspective` | `{principal, network, binding, events: [{event_id, prev_hash, event_hash, canonical}]}`, every event from genesis |
+| `GET /api/perspective` | `{principal, network, binding, issued, events: [{event_id, prev_hash, event_hash, canonical}]}`, every event from genesis; `issued` is the verified issued identity, or `null` (section 10) |
 | `GET /api/perspective/head` | `{principal, perspective_key, seq, hash}`: the last event |
 | `GET /api/perspective/events?after=N` | `{head, events}`: up to 256 events with `event_id > N`, in order |
 | `GET /api/perspective/stream?after=N` | Server-sent events: each event after N as a `chain` message (data is one entry of `events`), then each new one as it is recorded. A client that falls behind gets a `lagged` message with `{after}` and reconnects from there |
