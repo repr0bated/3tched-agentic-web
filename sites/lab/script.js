@@ -143,7 +143,9 @@ export class App {
       return this.refuse(spoken);
     }
     const head = this.client.witness.get(this.identity.binding.principal, this.identity.binding.perspective_key);
-    this.identity.head = { ...head };
+    if (head) {
+      this.identity.head = { ...head };
+    }
     this.render();
     return { ok: true, text: spoken.text, seq: spoken.seq, principal: spoken.envelope.principal };
   }
