@@ -1,0 +1,19 @@
+[package]
+name = "door-check"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+op-identity = { path = "/home/claude/odbus-verified/crates/op-identity" }
+op-state-store = { path = "/home/claude/odbus-verified/crates/op-state-store" }
+axum = { version = "0.7", features = ["ws", "macros", "tokio"] }
+tokio = { version = "1", features = ["full"] }
+tower = { version = "0.4", features = ["util"] }
+serde_json = "1"
+simd-json = { version = "0.13", features = ["serde", "serde_impl"] }
+chrono = { version = "0.4", features = ["serde"] }
+anyhow = "1"
+tracing = "0.1"

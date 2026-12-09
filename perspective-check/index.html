@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Perspective check</title>
+<style>
+  body { font: 15px/1.5 "IBM Plex Mono", ui-monospace, monospace; background: #FAFAF8; color: #111111; margin: 2rem; }
+  h1 { font: 600 1.4rem "IBM Plex Serif", serif; }
+  li.pass::marker { content: "✓ "; } li.fail::marker { content: "✗ "; color: #C6892F; }
+  #result[data-status="pass"] { color: #111111; } #result[data-status="fail"] { color: #C6892F; }
+  pre { white-space: pre-wrap; color: #6B7280; }
+</style>
+</head>
+<body>
+<h1>Perspective check</h1>
+<p>This page asks the container it came from to speak one line, then verifies the line in this browser.</p>
+<p id="result" data-status="running">Running…</p>
+<ol id="checks"></ol>
+<pre id="report"></pre>
+<script type="module" src="./check.js"></script>
+</body>
+</html>

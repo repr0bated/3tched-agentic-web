@@ -1,0 +1,640 @@
+From 8524dbbf639759fe296c69c534016e873ab39ff3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 06:24:12 +0000
+Subject: [PATCH 1/2] feat(op-identity): perspective key, binding and signed
+ answers; chain events expose their hashed bytes
+
+The container signs what it says with an Ed25519 perspective key bound to its
+WireGuard key, and records each answer on its Keccak-256 chain.
+
+- op-identity::perspective: PerspectiveKey (bind, speak), PerspectiveEnvelope
+  ("3tched-perspective/1") and PerspectiveBinding ("3tched-perspective-binding/1"),
+  signed over compact JSON of printable-ASCII fields, verified with verify_strict.
+- op-state-store: ChainEvent::canonical_bytes returns the exact bytes the event
+  hash covers, so a browser verifier hashes them as given and never
+  re-canonicalizes.
+- examples/perspective_vectors: test vectors (fixed TEST seed) for the browser
+  verifier and the Keccak cross-check.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Cargo.lock                                    |   2 +
+ crates/op-identity/Cargo.toml                 |   2 +
+ .../examples/perspective_vectors.rs           | 111 ++++++
+ crates/op-identity/src/lib.rs                 |   1 +
+ crates/op-identity/src/perspective.rs         | 356 ++++++++++++++++++
+ crates/op-state-store/src/event_chain.rs      |  61 ++-
+ 6 files changed, 527 insertions(+), 6 deletions(-)
+ create mode 100644 crates/op-identity/examples/perspective_vectors.rs
+ create mode 100644 crates/op-identity/src/perspective.rs
+
+diff --git a/Cargo.lock b/Cargo.lock
+index 251b2bc..711153e 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -6466,10 +6466,12 @@ dependencies = [
+  "libc",
+  "md5",
+  "op-core",
++ "op-state-store",
+  "rand 0.8.7",
+  "serde",
+  "serde_json",
+  "sha2 0.10.9",
++ "sha3 0.10.9",
+  "simd-json",
+  "tempfile",
+  "thiserror 1.0.69",
+diff --git a/crates/op-identity/Cargo.toml b/crates/op-identity/Cargo.toml
+index 8d923e5..4c306a7 100755
+--- a/crates/op-identity/Cargo.toml
++++ b/crates/op-identity/Cargo.toml
+@@ -31,8 +31,10 @@ blake3 = { workspace = true }
+ argon2 = { workspace = true }
+ x25519-dalek = { version = "2", features = ["static_secrets"] }
+ ed25519-dalek = "2.2"
++sha3 = "0.10"
+ bip39 = "2"
+ libc = { workspace = true }
+ 
+ [dev-dependencies]
+ tempfile = "3"
++op-state-store = { path = "../op-state-store" }
+diff --git a/crates/op-identity/examples/perspective_vectors.rs b/crates/op-identity/examples/perspective_vectors.rs
+new file mode 100644
+index 0000000..56f2449
+--- /dev/null
++++ b/crates/op-identity/examples/perspective_vectors.rs
+@@ -0,0 +1,111 @@
++//! Prints test vectors that tie the perspective key to the event chain, for
++//! the browser verifier's tests: a binding event, a few spoken answers (each
++//! recorded as a chain event, then signed), and every event's canonical bytes.
++//!
++//! The key comes from a fixed TEST seed so the vectors are stable. Never use
++//! it for a real identity.
++//!
++//!   cargo run -p op-identity --example perspective_vectors > vectors.json
++
++use op_identity::perspective::{PerspectiveKey, text_hash};
++use op_state_store::event_chain::{ChainConfig, Decision, EventChain, OperationType};
++use simd_json::json;
++
++const PRINCIPAL: &str = "lab";
++const NETWORK: &str = "https://lab.example/lab_desk";
++const TEST_WG_KEY: &str = "q83vEjRWeJq83vEjRWeJq83vEjRWeJq83vEjRWeJq80=";
++
++fn main() -> anyhow::Result<()> {
++    let key = PerspectiveKey::from_secret_bytes(&[0x3e; 32]);
++    let binding = key.bind(PRINCIPAL, TEST_WG_KEY)?;
++    let mut chain = EventChain::new(ChainConfig::default());
++
++    let (bound_key, bound_wg, bound_sig) = (
++        binding.perspective_key.clone(),
++        binding.wg_public_key.clone(),
++        binding.sig.clone(),
++    );
++    chain.record(
++        PRINCIPAL.to_string(),
++        "perspective".to_string(),
++        "1".to_string(),
++        OperationType::Custom("bind".to_string()),
++        NETWORK.to_string(),
++        vec![],
++        Decision::Allow,
++        &json!({
++            "perspective_key": bound_key,
++            "wg_public_key": bound_wg,
++            "sig": bound_sig,
++        }),
++    );
++
++    let answers = [
++        "I am the Northgate Calibration Lab.",
++        "Quote: torque wrench calibration, 3 working days, 85.00 USD.",
++        "Unicode: Ångström, 東京, emoji \u{1F9EA}, quotes \"x\" and a backslash \\.",
++        &"Long answer that crosses one Keccak block. ".repeat(8),
++        "",
++    ];
++    let mut speeches = Vec::new();
++    for (i, text) in answers.iter().enumerate() {
++        let (public_key, hashed) = (key.public_b64url(), text_hash(text));
++        let event = chain.record(
++            PRINCIPAL.to_string(),
++            "perspective".to_string(),
++            "1".to_string(),
++            OperationType::Custom("speak".to_string()),
++            NETWORK.to_string(),
++            vec![],
++            Decision::Allow,
++            &json!({
++                "network": NETWORK,
++                "perspective_key": public_key,
++                "text_hash": hashed,
++            }),
++        );
++        let at = format!("2026-12-20T15:04:{:02}Z", i);
++        let envelope = key.speak(PRINCIPAL, NETWORK, event.event_id, &event.prev_hash, text, &at)?;
++        envelope.verify_text(text)?;
++        speeches.push(serde_json::json!({ "text": text, "envelope": envelope }));
++    }
++
++    let mut events = Vec::new();
++    for event in chain.events() {
++        let canonical = event
++            .canonical_bytes()
++            .ok_or_else(|| anyhow::anyhow!("event {} has no canonical bytes", event.event_id))?;
++        events.push(serde_json::json!({
++            "event_id": event.event_id,
++            "prev_hash": event.prev_hash,
++            "event_hash": event.event_hash,
++            "canonical": canonical,
++        }));
++    }
++    let verification = chain.verify_chain();
++    anyhow::ensure!(verification.valid, "chain does not verify: {:?}", verification);
++
++    let keccak_inputs = [
++        String::new(),
++        "abc".to_string(),
++        "genesis".to_string(),
++        "Ångström 東京 \u{1F9EA}".to_string(),
++        "a".repeat(135),
++        "a".repeat(136),
++        "a".repeat(137),
++    ];
++    let keccak_strings: Vec<serde_json::Value> = keccak_inputs
++        .iter()
++        .map(|s| serde_json::json!({ "input": s, "keccak256": text_hash(s) }))
++        .collect();
++    let out = serde_json::json!({
++        "note": "TEST vectors from a fixed seed. Never use this key for a real identity.",
++        "genesis_hash": text_hash("genesis"),
++        "binding": binding,
++        "events": events,
++        "speeches": speeches,
++        "keccak_strings": keccak_strings,
++    });
++    println!("{}", serde_json::to_string_pretty(&out)?);
++    Ok(())
++}
+diff --git a/crates/op-identity/src/lib.rs b/crates/op-identity/src/lib.rs
+index d789dea..df4d128 100755
+--- a/crates/op-identity/src/lib.rs
++++ b/crates/op-identity/src/lib.rs
+@@ -7,6 +7,7 @@ pub mod gcloud_auth;
+ pub mod identity_vault;
+ pub mod issued_identity;
+ pub mod oracle_assertion;
++pub mod perspective;
+ pub mod recovery;
+ pub mod registration;
+ pub mod schema_bridge;
+diff --git a/crates/op-identity/src/perspective.rs b/crates/op-identity/src/perspective.rs
+new file mode 100644
+index 0000000..17b9d6b
+--- /dev/null
++++ b/crates/op-identity/src/perspective.rs
+@@ -0,0 +1,356 @@
++//! Perspective key: the Ed25519 key with which a container speaks in the first
++//! person.
++//!
++//! The container is the identity. Its WireGuard key is X25519 and cannot sign,
++//! so each container also holds an Ed25519 *perspective key*, created inside it
++//! at genesis. A [`PerspectiveBinding`] ties the two together, and every answer
++//! the container stands behind is a [`PerspectiveEnvelope`]: the answer's
++//! Keccak-256 hash, the chain event that recorded it (`seq`, `prev`) and an
++//! Ed25519 signature over the envelope's canonical bytes.
++//!
++//! The canonical bytes are the envelope's fields, without `sig`, serialised as
++//! compact JSON in declaration order. Every field is restricted to printable
++//! ASCII, so a browser rebuilds the same bytes with `JSON.stringify` over the
++//! same field order and verifies them with Web Crypto.
++//!
++//! "Perspective" is deliberate: the key signs what the identity says from its
++//! own point of view. It has nothing to do with speech or audio.
++
++use base64::Engine as _;
++use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
++use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
++use serde::{Deserialize, Serialize};
++use sha3::{Digest, Keccak256};
++
++/// Version tag of a signed answer.
++pub const ENVELOPE_VERSION: &str = "3tched-perspective/1";
++/// Version tag of the statement that binds a perspective key to a WireGuard key.
++pub const BINDING_VERSION: &str = "3tched-perspective-binding/1";
++
++/// Why a perspective envelope or binding was refused.
++#[derive(Debug, thiserror::Error, PartialEq, Eq)]
++pub enum PerspectiveError {
++    #[error("unknown version {0:?}")]
++    Version(String),
++    #[error("field {0} is not printable ASCII")]
++    NotAscii(&'static str),
++    #[error("field {0} is not valid base64")]
++    Encoding(&'static str),
++    #[error("perspective key is not a valid Ed25519 public key")]
++    Key,
++    #[error("signature does not verify")]
++    Signature,
++    #[error("answer text does not match text_hash")]
++    TextHash,
++    #[error("perspective key differs from the bound key")]
++    Unbound,
++}
++
++/// Keccak-256 of the answer's UTF-8 bytes, lowercase hex, no `0x`.
++pub fn text_hash(text: &str) -> String {
++    hex::encode(Keccak256::digest(text.as_bytes()))
++}
++
++/// The container's Ed25519 perspective key. The secret never leaves the
++/// container except inside its sealed export.
++pub struct PerspectiveKey {
++    signing: SigningKey,
++}
++
++impl PerspectiveKey {
++    /// Create a new key from the operating system's random source.
++    pub fn generate() -> Self {
++        let mut secret = [0u8; 32];
++        rand::RngCore::fill_bytes(&mut rand::rngs::OsRng, &mut secret);
++        Self::from_secret_bytes(&secret)
++    }
++
++    /// Rebuild the key from its 32 secret bytes (from a sealed export).
++    pub fn from_secret_bytes(secret: &[u8; 32]) -> Self {
++        Self {
++            signing: SigningKey::from_bytes(secret),
++        }
++    }
++
++    /// The 32 secret bytes, for sealing into the container's export only.
++    pub fn secret_bytes(&self) -> [u8; 32] {
++        self.signing.to_bytes()
++    }
++
++    /// The public key as unpadded base64url, as published in the manifest.
++    pub fn public_b64url(&self) -> String {
++        URL_SAFE_NO_PAD.encode(self.signing.verifying_key().as_bytes())
++    }
++
++    /// Sign the statement that this perspective key belongs to the identity
++    /// holding `wg_public_key` (standard base64, as WireGuard prints it).
++    pub fn bind(
++        &self,
++        principal: &str,
++        wg_public_key: &str,
++    ) -> Result<PerspectiveBinding, PerspectiveError> {
++        let mut binding = PerspectiveBinding {
++            v: BINDING_VERSION.to_string(),
++            principal: principal.to_string(),
++            wg_public_key: wg_public_key.to_string(),
++            perspective_key: self.public_b64url(),
++            sig: String::new(),
++        };
++        binding.check_fields()?;
++        let bytes = binding.signing_bytes();
++        binding.sig = URL_SAFE_NO_PAD.encode(self.signing.sign(&bytes).to_bytes());
++        Ok(binding)
++    }
++
++    /// Sign an answer that was recorded as chain event `seq`, whose previous
++    /// event hash is `prev`.
++    pub fn speak(
++        &self,
++        principal: &str,
++        network: &str,
++        seq: u64,
++        prev: &str,
++        text: &str,
++        at: &str,
++    ) -> Result<PerspectiveEnvelope, PerspectiveError> {
++        let mut envelope = PerspectiveEnvelope {
++            v: ENVELOPE_VERSION.to_string(),
++            principal: principal.to_string(),
++            perspective_key: self.public_b64url(),
++            network: network.to_string(),
++            seq,
++            prev: prev.to_string(),
++            text_hash: text_hash(text),
++            at: at.to_string(),
++            sig: String::new(),
++        };
++        envelope.check_fields()?;
++        let bytes = envelope.signing_bytes();
++        envelope.sig = URL_SAFE_NO_PAD.encode(self.signing.sign(&bytes).to_bytes());
++        Ok(envelope)
++    }
++}
++
++fn printable_ascii(field: &'static str, value: &str) -> Result<(), PerspectiveError> {
++    if value.bytes().all(|b| (0x20..0x7f).contains(&b)) {
++        Ok(())
++    } else {
++        Err(PerspectiveError::NotAscii(field))
++    }
++}
++
++fn verify_sig(key_b64url: &str, bytes: &[u8], sig_b64url: &str) -> Result<(), PerspectiveError> {
++    let key: [u8; 32] = URL_SAFE_NO_PAD
++        .decode(key_b64url)
++        .map_err(|_| PerspectiveError::Encoding("perspective_key"))?
++        .try_into()
++        .map_err(|_| PerspectiveError::Key)?;
++    let key = VerifyingKey::from_bytes(&key).map_err(|_| PerspectiveError::Key)?;
++    let sig: [u8; 64] = URL_SAFE_NO_PAD
++        .decode(sig_b64url)
++        .map_err(|_| PerspectiveError::Encoding("sig"))?
++        .try_into()
++        .map_err(|_| PerspectiveError::Signature)?;
++    // verify_strict rejects small-order keys and non-canonical signatures,
++    // matching what Web Crypto accepts.
++    key.verify_strict(bytes, &Signature::from_bytes(&sig))
++        .map_err(|_| PerspectiveError::Signature)
++}
++
++/// A first-person answer signed by the container's perspective key.
++#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
++pub struct PerspectiveEnvelope {
++    pub v: String,
++    pub principal: String,
++    pub perspective_key: String,
++    pub network: String,
++    pub seq: u64,
++    pub prev: String,
++    pub text_hash: String,
++    pub at: String,
++    pub sig: String,
++}
++
++#[derive(Serialize)]
++struct EnvelopeSigningView<'a> {
++    v: &'a str,
++    principal: &'a str,
++    perspective_key: &'a str,
++    network: &'a str,
++    seq: u64,
++    prev: &'a str,
++    text_hash: &'a str,
++    at: &'a str,
++}
++
++impl PerspectiveEnvelope {
++    fn check_fields(&self) -> Result<(), PerspectiveError> {
++        if self.v != ENVELOPE_VERSION {
++            return Err(PerspectiveError::Version(self.v.clone()));
++        }
++        printable_ascii("principal", &self.principal)?;
++        printable_ascii("perspective_key", &self.perspective_key)?;
++        printable_ascii("network", &self.network)?;
++        printable_ascii("prev", &self.prev)?;
++        printable_ascii("text_hash", &self.text_hash)?;
++        printable_ascii("at", &self.at)
++    }
++
++    /// The exact bytes the signature covers: every field except `sig`, as
++    /// compact JSON in declaration order.
++    pub fn signing_bytes(&self) -> Vec<u8> {
++        serde_json::to_vec(&EnvelopeSigningView {
++            v: &self.v,
++            principal: &self.principal,
++            perspective_key: &self.perspective_key,
++            network: &self.network,
++            seq: self.seq,
++            prev: &self.prev,
++            text_hash: &self.text_hash,
++            at: &self.at,
++        })
++        .expect("plain struct serialises")
++    }
++
++    /// Check the version, the fields and the signature.
++    pub fn verify(&self) -> Result<(), PerspectiveError> {
++        self.check_fields()?;
++        verify_sig(&self.perspective_key, &self.signing_bytes(), &self.sig)
++    }
++
++    /// Check the envelope and that `text` is the answer it signs.
++    pub fn verify_text(&self, text: &str) -> Result<(), PerspectiveError> {
++        self.verify()?;
++        if text_hash(text) != self.text_hash {
++            return Err(PerspectiveError::TextHash);
++        }
++        Ok(())
++    }
++
++    /// Check the envelope against the identity's published binding.
++    pub fn verify_bound(&self, binding: &PerspectiveBinding) -> Result<(), PerspectiveError> {
++        binding.verify()?;
++        if binding.perspective_key != self.perspective_key || binding.principal != self.principal {
++            return Err(PerspectiveError::Unbound);
++        }
++        self.verify()
++    }
++}
++
++/// The perspective key's signed statement that it speaks for the identity
++/// holding a WireGuard key. It is recorded in the genesis chain event and the
++/// IID1 envelope, and published in the manifest's `x-3tched-identity` block.
++#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
++pub struct PerspectiveBinding {
++    pub v: String,
++    pub principal: String,
++    pub wg_public_key: String,
++    pub perspective_key: String,
++    pub sig: String,
++}
++
++#[derive(Serialize)]
++struct BindingSigningView<'a> {
++    v: &'a str,
++    principal: &'a str,
++    wg_public_key: &'a str,
++    perspective_key: &'a str,
++}
++
++impl PerspectiveBinding {
++    fn check_fields(&self) -> Result<(), PerspectiveError> {
++        if self.v != BINDING_VERSION {
++            return Err(PerspectiveError::Version(self.v.clone()));
++        }
++        printable_ascii("principal", &self.principal)?;
++        printable_ascii("perspective_key", &self.perspective_key)?;
++        let wg = STANDARD
++            .decode(&self.wg_public_key)
++            .map_err(|_| PerspectiveError::Encoding("wg_public_key"))?;
++        if wg.len() != 32 {
++            return Err(PerspectiveError::Encoding("wg_public_key"));
++        }
++        Ok(())
++    }
++
++    /// The exact bytes the binding signature covers.
++    pub fn signing_bytes(&self) -> Vec<u8> {
++        serde_json::to_vec(&BindingSigningView {
++            v: &self.v,
++            principal: &self.principal,
++            wg_public_key: &self.wg_public_key,
++            perspective_key: &self.perspective_key,
++        })
++        .expect("plain struct serialises")
++    }
++
++    /// Check the version, the fields and the signature.
++    pub fn verify(&self) -> Result<(), PerspectiveError> {
++        self.check_fields()?;
++        verify_sig(&self.perspective_key, &self.signing_bytes(), &self.sig)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    const WG: &str = "q83vEjRWeJq83vEjRWeJq83vEjRWeJq83vEjRWeJq80=";
++
++    fn spoken() -> (PerspectiveKey, PerspectiveEnvelope) {
++        let key = PerspectiveKey::from_secret_bytes(&[7u8; 32]);
++        let env = key
++            .speak("lab", "https://lab.example/lab_desk", 412, "ab", "Quote: 3 days.", "2026-12-20T15:04:05Z")
++            .unwrap();
++        (key, env)
++    }
++
++    #[test]
++    fn a_spoken_answer_verifies_with_its_text() {
++        let (_, env) = spoken();
++        assert_eq!(env.verify_text("Quote: 3 days."), Ok(()));
++    }
++
++    #[test]
++    fn a_changed_answer_is_refused() {
++        let (_, env) = spoken();
++        assert_eq!(env.verify_text("Quote: 2 days."), Err(PerspectiveError::TextHash));
++    }
++
++    #[test]
++    fn a_changed_field_breaks_the_signature() {
++        let (_, mut env) = spoken();
++        env.seq += 1;
++        assert_eq!(env.verify(), Err(PerspectiveError::Signature));
++    }
++
++    #[test]
++    fn non_ascii_fields_are_refused_before_signing() {
++        let key = PerspectiveKey::from_secret_bytes(&[7u8; 32]);
++        let err = key.speak("läb", "n", 1, "p", "t", "a").unwrap_err();
++        assert_eq!(err, PerspectiveError::NotAscii("principal"));
++    }
++
++    #[test]
++    fn the_binding_ties_envelopes_to_the_wireguard_identity() {
++        let (key, env) = spoken();
++        let binding = key.bind("lab", WG).unwrap();
++        assert_eq!(binding.verify(), Ok(()));
++        assert_eq!(env.verify_bound(&binding), Ok(()));
++        let other = PerspectiveKey::from_secret_bytes(&[9u8; 32]).bind("lab", WG).unwrap();
++        assert_eq!(env.verify_bound(&other), Err(PerspectiveError::Unbound));
++    }
++
++    #[test]
++    fn a_binding_with_a_bad_wireguard_key_is_refused() {
++        let key = PerspectiveKey::from_secret_bytes(&[7u8; 32]);
++        assert_eq!(key.bind("lab", "short").unwrap_err(), PerspectiveError::Encoding("wg_public_key"));
++    }
++
++    #[test]
++    fn the_key_survives_a_round_trip_through_its_secret_bytes() {
++        let key = PerspectiveKey::generate();
++        let again = PerspectiveKey::from_secret_bytes(&key.secret_bytes());
++        assert_eq!(key.public_b64url(), again.public_b64url());
++    }
++}
+diff --git a/crates/op-state-store/src/event_chain.rs b/crates/op-state-store/src/event_chain.rs
+index 6a215ff..42a5178 100755
+--- a/crates/op-state-store/src/event_chain.rs
++++ b/crates/op-state-store/src/event_chain.rs
+@@ -266,7 +266,31 @@ impl ChainEvent {
+         self.compute_hash_as(true)
+     }
+ 
++    /// The exact bytes this event's Keccak-256 `event_hash` is taken over, as a
++    /// UTF-8 string. A verifier outside Rust (the browser) hashes these bytes
++    /// as given and reads `event_id` and `prev_hash` back out of them, so it
++    /// never has to reproduce the canonical JSON form itself.
++    ///
++    /// Only for events on the current (Keccak, direct-payload) path; returns
++    /// `None` for legacy records, which have no stable canonical form to share.
++    pub fn canonical_bytes(&self) -> Option<String> {
++        self.input_payload.as_ref()?;
++        if self.event_hash.len() != 64 {
++            return None;
++        }
++        simd_json::to_string(&self.canonical_value()).ok()
++    }
++
+     fn compute_hash_as(&self, legacy: bool) -> String {
++        let canonical = self.canonical_value();
++        if legacy {
++            compute_hash_legacy(&canonical)
++        } else {
++            compute_hash(&canonical)
++        }
++    }
++
++    fn canonical_value(&self) -> Value {
+         let canonical = if let Some(input_payload) = self.input_payload.as_ref() {
+             simd_json::serde::to_owned_value(&CanonicalEventPayload {
+                 event_id: self.event_id,
+@@ -312,12 +336,7 @@ impl ChainEvent {
+             })
+             .unwrap_or_default()
+         };
+-        let canonical = canonicalize_json(&canonical);
+-        if legacy {
+-            compute_hash_legacy(&canonical)
+-        } else {
+-            compute_hash(&canonical)
+-        }
++        canonicalize_json(&canonical)
+     }
+ 
+     /// Set the result effective hash after successful operation
+@@ -1583,3 +1602,33 @@ mod tests {
+         assert_eq!(snapshot.at_event_id, 1);
+     }
+ }
++
++#[cfg(test)]
++mod canonical_bytes_tests {
++    use super::*;
++    use simd_json::json;
++
++    #[test]
++    fn canonical_bytes_hash_to_the_event_hash_and_carry_the_link() {
++        let mut chain = EventChain::new(ChainConfig::default());
++        for i in 0..3 {
++            chain.record(
++                "lab".to_string(),
++                "perspective".to_string(),
++                "1".to_string(),
++                OperationType::Custom("speak".to_string()),
++                "lab_desk".to_string(),
++                vec![],
++                Decision::Allow,
++                &json!({"n": i, "text_hash": "ab"}),
++            );
++        }
++        for event in chain.events() {
++            let bytes = event.canonical_bytes().expect("current-path event");
++            assert_eq!(keccak256_hex(bytes.as_bytes()), event.event_hash);
++            let parsed: serde_json::Value = serde_json::from_str(&bytes).unwrap();
++            assert_eq!(parsed["event_id"].as_u64(), Some(event.event_id));
++            assert_eq!(parsed["prev_hash"].as_str(), Some(event.prev_hash.as_str()));
++        }
++    }
++}
+-- 
+2.43.0
+
