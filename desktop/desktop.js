@@ -1,0 +1,176 @@
+// Agent Desktop page: wires desktop-core.js to the five panels. Shows only what verified
+// in this browser; every refusal is shown with its reason.
+import { AttackBench, ChainWatch, identityCard, loadIdentities } from "./desktop-core.js";
+import { WitnessStore } from "./lib/identity.js";
+
+/** The desktop page. */
+class Desktop {
+  constructor(config) {
+    this.config = config;
+    this.witness = new WitnessStore(localStorage);
+    this.identities = [];
+    this.lastSigned = null;
+    this.engine = null;
+    this.site = new URL(config.conversation.site, document.baseURI);
+  }
+
+  /** Add one line to a log panel. */
+  static log(listId, text, kind = "") {
+    const item = document.createElement("li");
+    if (kind) {
+      item.className = kind;
+    }
+    item.textContent = `${new Date().toLocaleTimeString()}  ${text}`;
+    const list = document.getElementById(listId);
+    list.append(item);
+    list.scrollTop = list.scrollHeight;
+  }
+
+  /** Verify every identity and draw its card; follow each verified chain. */
+  async loadIdentities() {
+    const entries = this.config.identities.map((entry) => ({ ...entry, base: new URL(entry.base, document.baseURI).href }));
+    this.identities = await loadIdentities(entries, { witness: this.witness });
+    const cards = document.getElementById("identity-cards");
+    cards.replaceChildren();
+    for (const entry of this.identities) {
+      const card = identityCard(entry);
+      const box = document.createElement("article");
+      box.className = `card ${card.ok ? "verified" : "refused"}`;
+      const list = document.createElement("dl");
+      for (const [label, value] of card.rows) {
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const detail = document.createElement("dd");
+        detail.textContent = value;
+        list.append(term, detail);
+      }
+      box.append(list);
+      if (!card.ok) {
+        const reason = document.createElement("p");
+        reason.className = "reason";
+        reason.textContent = card.reason;
+        box.append(reason);
+      } else {
+        this.follow(entry);
+      }
+      cards.append(box);
+    }
+  }
+
+  /** Follow one identity's chain in the chain panel. */
+  follow(entry) {
+    Desktop.log("chain-log", `${entry.label}: verified from genesis to event ${entry.loaded.head.seq}`, "ok");
+    new ChainWatch(entry.client, (row) => {
+      if (row.ok) {
+        Desktop.log("chain-log", `${entry.label}: event ${row.seq} ${row.op}, link checked`, "ok");
+      } else {
+        Desktop.log("chain-log", `${entry.label}: ${row.reason}`, "bad");
+      }
+    }).start();
+  }
+
+  /** The identity this page may speak through: on this page's own origin. */
+  speaker() {
+    return this.identities.find((entry) => entry.speaks_here && entry.loaded.ok) || null;
+  }
+
+  /** Boot the runtime for the conversation, with signed-only answers. */
+  async loadConversation() {
+    const status = document.getElementById("assistant-status");
+    try {
+      const runtime = await import(new URL("runtime/index.js", this.site).href);
+      const booted = await runtime.boot("#agent-app", {
+        originUrl: this.site.href,
+        sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", this.site).href,
+      });
+      this.engine = booted.engine;
+      this.engine.speakAnswer = (text) => this.speak(text);
+      booted.trace.addEventListener("event", (event) => this.discovery(event.detail));
+      status.textContent = "Assistant ready. Answers show only once the identity signs them.";
+    } catch (error) {
+      status.textContent = `The assistant could not load: ${error.message}`;
+    }
+  }
+
+  /**
+   * Sign a final answer through this page's identity (runtime/ui.js calls this).
+   *
+   * :return: {ok: true, text, seq, principal} or {ok: false, reason}.
+   */
+  async speak(text) {
+    const speaker = this.speaker();
+    if (!speaker) {
+      return { ok: false, reason: "No identity on this page's origin verified, so nothing can be signed here." };
+    }
+    const spoken = await speaker.client.speak(text);
+    if (!spoken.ok) {
+      return { ok: false, reason: spoken.reason };
+    }
+    this.lastSigned = { envelope: spoken.envelope, text: spoken.text };
+    return { ok: true, text: spoken.text, seq: spoken.seq, principal: spoken.envelope.principal };
+  }
+
+  /** Show the runtime's discovery events: manifests fetched, consent, refusals. */
+  discovery(event) {
+    const peer = event.peerOrigin || "";
+    if (event.kind === "remote_fetch" && event.phase === "start") {
+      Desktop.log("discovery-log", `Fetching ${peer}'s manifest and network`);
+    } else if (event.kind === "remote_fetch" && event.phase === "end") {
+      Desktop.log("discovery-log", event.status === "error" ? `${peer}: ${event.error}` : `Loaded ${event.brand || peer} (${event.network || "network"})`, event.status === "error" ? "bad" : "ok");
+    } else if (event.kind === "consent") {
+      Desktop.log("discovery-log", `Consent for ${peer}: ${event.decision || "asked"}`);
+    } else if (event.kind === "identity_refused") {
+      Desktop.log("discovery-log", `${peer}: ${event.reason}`, "bad");
+    } else if (event.kind === "composition_skip" || event.kind === "composition_limit") {
+      Desktop.log("discovery-log", `Skipped ${event.target}: ${event.reason}`, "bad");
+    }
+  }
+
+  /** Run one attack bench case and log whether it was refused. */
+  async attack(name) {
+    const runtime = await import(new URL("runtime/index.js", this.site).href);
+    const runner = await import(new URL("runtime/runner.js", this.site).href);
+    const bench = new AttackBench({ witness: this.witness, runtime, runner });
+    const manifest = await (await fetch(new URL("agent-manifest.json", this.site))).json();
+    let result;
+    if (name === "staleClone") {
+      const clone = this.config.clone;
+      result = await bench.staleClone({ base: new URL(clone.base, document.baseURI).href, principal: clone.principal });
+    } else if (name === "tamperedByte") {
+      const speaker = this.speaker();
+      result = speaker
+        ? await bench.tamperedByte(speaker.client, this.lastSigned)
+        : { case: "tampered byte", refused: false, reason: "No identity on this origin verified to sign a line." };
+    } else if (name === "unlistedOrigin") {
+      result = await bench.unlistedOrigin(manifest, this.site.origin);
+    } else if (name === "overBudget") {
+      result = bench.overBudget();
+    } else {
+      const config = await (await fetch(new URL(manifest.networks[0].hocon, this.site))).json();
+      result = bench.invalidNetwork(config, manifest.networks[0].name);
+    }
+    Desktop.log("bench-log", `${result.case}: ${result.reason}`, result.refused ? "held" : "bad");
+  }
+
+  /** Wire the attack bench buttons. */
+  wireBench() {
+    for (const button of document.querySelectorAll("#bench button[data-case]")) {
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          await this.attack(button.dataset.case);
+        } catch (error) {
+          Desktop.log("bench-log", `${button.textContent}: could not run (${error.message})`, "bad");
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+  }
+}
+
+const config = await (await fetch(new URL("desktop.json", import.meta.url))).json();
+const desktop = new Desktop(config);
+desktop.wireBench();
+await desktop.loadIdentities();
+await desktop.loadConversation();

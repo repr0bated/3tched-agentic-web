@@ -1,0 +1,9 @@
+{
+  "note": "Hostnames are placeholders until step 7. base is where each identity's door serves its perspective routes; a relative base means this page's own origin.",
+  "identities": [
+    { "id": "caller", "label": "Caller (A)", "base": "/", "principal": "caller", "speaks_here": true },
+    { "id": "lab", "label": "Northgate Calibration Lab (B)", "base": "https://lab.agents.3tched.com/", "principal": "lab" }
+  ],
+  "clone": { "label": "Clone host: an older export of B", "base": "https://clone.agents.3tched.com/", "principal": "lab" },
+  "conversation": { "site": "../sites/lab/" }
+}

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>3tched Agent Desktop</title>
+  <link rel="stylesheet" href="desktop.css">
+  <link rel="stylesheet" href="../sites/lab/assistant.css">
+  <script type="module" src="desktop.js"></script>
+</head>
+<body>
+  <header>
+    <p class="wordmark">3tched</p>
+    <h1>Agent Desktop</h1>
+    <p class="lede">Only a sealed container can say "I". Every answer here is signed by its container and checked in this browser.</p>
+  </header>
+  <main>
+    <section id="identities" aria-labelledby="identities-heading">
+      <h2 id="identities-heading">Identities</h2>
+      <div class="cards" id="identity-cards"><p>Verifying…</p></div>
+    </section>
+    <section id="conversation" aria-labelledby="conversation-heading">
+      <h2 id="conversation-heading">Conversation</h2>
+      <p id="assistant-status" role="status">Loading the assistant…</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents" hidden></div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+    <section id="discovery" aria-labelledby="discovery-heading">
+      <h2 id="discovery-heading">Discovery</h2>
+      <ol id="discovery-log" class="log" aria-live="polite"></ol>
+    </section>
+    <section id="chain" aria-labelledby="chain-heading">
+      <h2 id="chain-heading">Chain</h2>
+      <ol id="chain-log" class="log" aria-live="polite"></ol>
+    </section>
+    <section id="bench" aria-labelledby="bench-heading">
+      <h2 id="bench-heading">Attack bench</h2>
+      <p>Each button tries something that must fail, against the live identities and runtime.</p>
+      <div class="bench-buttons">
+        <button data-case="staleClone">Older export speaks</button>
+        <button data-case="tamperedByte">Change one byte</button>
+        <button data-case="unlistedOrigin">Unlisted origin</button>
+        <button data-case="overBudget">Over budget</button>
+        <button data-case="invalidNetwork">Invalid network</button>
+      </div>
+      <ol id="bench-log" class="log" aria-live="polite"></ol>
+    </section>
+  </main>
+</body>
+</html>
