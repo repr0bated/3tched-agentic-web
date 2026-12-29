@@ -2,3 +2,7 @@ door-check/target/
 node_modules/
 *.bundle
 patches/
+
+# Foundry build output
+web3/out/
+web3/cache/

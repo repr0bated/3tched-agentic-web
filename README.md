@@ -98,3 +98,19 @@ that need a door are skipped.
 
 The runtime under `sites/*/runtime/` is from Cognizant's agentic-web repository (Apache
 License 2.0); our changes to it are listed in [PREEXISTING.md](PREEXISTING.md).
+
+## Compliant CMS and dual-chain proof
+
+`accountability/` (also under `sites/lab/`, `sites/caller/` and `desktop/`) lets a visitor
+pick one of eight business templates taken from the Google Drive folder
+`3tched-Agent-Schemas` and generate its compliant CMS: the native CMS plugin's typed
+`BusinessDefinition`, the CozoScript that stores it, and the schema-rendered UI spec. The
+same page checks a dual-chain receipt: the private Keccak-256 receipt chain and its signed
+statements, against the public commitments in `web3/` (`EtchedAnchor`, `HireContract`,
+`EtchedRecord`). The check is read-only and works offline from the receipt, or against a
+live JSON-RPC endpoint. No wallet and no gas.
+
+The sites offer the same as read actions: `list_cms_templates`, `generate_compliant_cms`
+and `dual_chain_proof`.
+
+Deployment as a subsidiary container: [SUBSIDIARY-DEPLOY.md](SUBSIDIARY-DEPLOY.md).

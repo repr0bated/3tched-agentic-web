@@ -1,0 +1,1433 @@
+{
+  "v": "3tched-cms-templates/1",
+  "note": "Representative business templates from Google Drive folder 3tched-Agent-Schemas. Schema-level extracts only.",
+  "templates": [
+    {
+      "id": "solar-photovoltaic-module-inspection",
+      "title": "Solar photovoltaic module inspection",
+      "industry": "Solar energy",
+      "summary": "Offline evidence auditor for photovoltaic module DC measurement inspections. Checks irradiance, module temperature, voltage, current, reported power, visual and connector inspection, calibration and independent review. Never authorizes energization or certifies electrical safety.",
+      "source": {
+        "kind": "google_drive",
+        "folder": "3tched-Agent-Schemas",
+        "drive_file_id": "1JHnmnk1KWh5sP3vfloi049CTsOF336em",
+        "archive": "solar-photovoltaic-module-inspection-oci-lxc-2026-12-28.zip",
+        "archive_sha256": "bfa76f19d7b493f0f40b1918de1f76a2c909615c9dae5ab1acce644f79ee4505",
+        "archive_bytes": 1929459,
+        "provenance_source_url": "https://docs.google.com/document/d/14OyaoHUyf0JSr3aOb-teJpUipz_OIQ4W6np-3Xc-c5I/edit",
+        "retained_source_sha256": "686f466b780ca45f76f522b0277a9f952873f0a8e378a1c2e60eb7c10878612e"
+      },
+      "records": {
+        "file": "image/empty-records.csv",
+        "columns": [
+          "module_id",
+          "inspection_id",
+          "inspection_date",
+          "review_date",
+          "review_due",
+          "irradiance_w_m2",
+          "irradiance_min_w_m2",
+          "irradiance_max_w_m2",
+          "module_temp_deci_c",
+          "temp_min_deci_c",
+          "temp_max_deci_c",
+          "voltage_mv",
+          "current_ma",
+          "reported_power_mw",
+          "min_power_mw",
+          "max_discrepancy_mw",
+          "instrument_id",
+          "calibration_expiry",
+          "operator_id",
+          "reviewer_id",
+          "independent_review",
+          "visual_inspection",
+          "connector_inspection",
+          "module_serial",
+          "measurement_evidence_id",
+          "max_power_mw",
+          "test_method"
+        ],
+        "sample": {
+          "module_id": "module1",
+          "inspection_id": "inspection1",
+          "inspection_date": "2026-12-20",
+          "review_date": "2026-12-21",
+          "review_due": "2026-12-25",
+          "irradiance_w_m2": "800",
+          "irradiance_min_w_m2": "700",
+          "irradiance_max_w_m2": "1000",
+          "module_temp_deci_c": "450",
+          "temp_min_deci_c": "250",
+          "temp_max_deci_c": "650",
+          "voltage_mv": "40000",
+          "current_ma": "10000",
+          "reported_power_mw": "400000",
+          "min_power_mw": "350000",
+          "max_discrepancy_mw": "5000",
+          "instrument_id": "meter1",
+          "calibration_expiry": "2027-01-01",
+          "operator_id": "op1",
+          "reviewer_id": "review1",
+          "independent_review": "pass",
+          "visual_inspection": "pass",
+          "connector_inspection": "pass",
+          "module_serial": "serial1",
+          "measurement_evidence_id": "evidence123",
+          "max_power_mw": "450000",
+          "test_method": "steady_state_dc"
+        }
+      },
+      "industry_controls": {
+        "file": "mapping/industry-controls.csv",
+        "sha256": "a19b02bbe63055e904ff497461a7402ea1d04c1322c38c1b9b3c86869419fb39",
+        "controls": [
+          {
+            "industry_field": "policy_id",
+            "fixed_value_json": "\"pvqa-audit-v1\"",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "maximum_input_bytes",
+            "fixed_value_json": "2097152",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "maximum_records",
+            "fixed_value_json": "10000",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_unique_inspection_ids",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_valid_identifiers",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_valid_review_window",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_instrument_reference",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_calibration_valid_on_inspection_date",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_distinct_reviewer",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_independent_review_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "empty_input_action",
+            "fixed_value_json": "\"review_required\"",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "automatic_release",
+            "fixed_value_json": "false",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_measurement_evidence_id",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_temperature_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_irradiance_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_voltage_current_within_parser_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_power_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_visual_inspection_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_connector_inspection_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_module_serial_reference",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_power_consistency",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_steady_state_dc_method",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          }
+        ]
+      },
+      "note": "The template's own README says its industry controls are design choices, not a claim of compliance with any standard."
+    },
+    {
+      "id": "aquaculture-water-quality",
+      "title": "Aquaculture water quality monitoring",
+      "industry": "Aquaculture",
+      "summary": "Release candidate for an offline, single-purpose batch evidence auditor. It consumes a CSV of submitted water-quality observations and reports consistency findings. It cannot certify water quality, authorize stock release, prescribe treatment, or verify an operator or calibration record. Local design policy only. No network, runtime application dependencies, or automatic release.",
+      "source": {
+        "kind": "google_drive",
+        "folder": "3tched-Agent-Schemas",
+        "drive_file_id": "1HEX9xrGk7Pft1rG3W6cJQZwwWCEPkqI-",
+        "archive": "aquaculture-water-quality-oci-lxc-2026-12-26.zip",
+        "archive_sha256": "2e7c36bfcb66ba99c278ddd13890b2a37f4f2689e95a4d2a3420a2ba2e891fe0",
+        "archive_bytes": 1908681,
+        "provenance_source_url": "https://docs.google.com/document/d/14OyaoHUyf0JSr3aOb-teJpUipz_OIQ4W6np-3Xc-c5I/edit",
+        "retained_source_sha256": "686f466b780ca45f76f522b0277a9f952873f0a8e378a1c2e60eb7c10878612e"
+      },
+      "records": {
+        "file": "image/empty-records.csv",
+        "columns": [
+          "tank_id",
+          "sample_id",
+          "sample_date",
+          "review_date",
+          "review_due",
+          "ph_milli",
+          "ph_min_milli",
+          "ph_max_milli",
+          "oxygen_ug_l",
+          "oxygen_min_ug_l",
+          "oxygen_max_ug_l",
+          "temperature_mc",
+          "temperature_min_mc",
+          "temperature_max_mc",
+          "instrument_id",
+          "calibration_expiry",
+          "operator_id",
+          "reviewer_id",
+          "independent_review"
+        ],
+        "sample": {
+          "tank_id": "tank1",
+          "sample_id": "sample1",
+          "sample_date": "2026-12-20",
+          "review_date": "2026-12-21",
+          "review_due": "2026-12-25",
+          "ph_milli": "7500",
+          "ph_min_milli": "7000",
+          "ph_max_milli": "8000",
+          "oxygen_ug_l": "7500",
+          "oxygen_min_ug_l": "5000",
+          "oxygen_max_ug_l": "12000",
+          "temperature_mc": "24000",
+          "temperature_min_mc": "20000",
+          "temperature_max_mc": "28000",
+          "instrument_id": "meter1",
+          "calibration_expiry": "2027-01-01",
+          "operator_id": "op1",
+          "reviewer_id": "review1",
+          "independent_review": "pass"
+        }
+      },
+      "industry_controls": {
+        "file": "mapping/industry-controls.csv",
+        "sha256": "add2eb526738d44f83a6185005c907bdb4380e8494e708ce88d0b1ff3b8d7982",
+        "controls": [
+          {
+            "industry_field": "policy_id",
+            "fixed_value_json": "\"aquaqa-audit-v1\"",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "maximum_input_bytes",
+            "fixed_value_json": "2097152",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "maximum_records",
+            "fixed_value_json": "10000",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_unique_sample_ids",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_valid_identifiers",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_valid_review_window",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_ph_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_oxygen_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_temperature_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_instrument_reference",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_calibration_valid_on_sample_date",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_distinct_reviewer",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_independent_review_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "empty_input_action",
+            "fixed_value_json": "\"review_required\"",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "automatic_release",
+            "fixed_value_json": "false",
+            "implementation": "app/main.go; schemas"
+          }
+        ]
+      },
+      "note": "The template's own README says its industry controls are design choices, not a claim of compliance with any standard."
+    },
+    {
+      "id": "commercial-hotel-laundry",
+      "title": "Commercial hotel laundry wash-cycle evidence audit",
+      "industry": "Hospitality laundry",
+      "summary": "Offline batch evidence auditor for hotel linen and towel laundry operations. Checks cycle and spin durations, wash temperature, dry load mass and rated machine capacity, door seal inspection, detergent batch traceability and independent review. Does not operate equipment or certify hygiene.",
+      "source": {
+        "kind": "google_drive",
+        "folder": "3tched-Agent-Schemas",
+        "drive_file_id": "1AzUT8UmZ0_5SE3BIRlZIfM7TfrpxeOAT",
+        "archive": "commercial-hotel-laundry-oci-lxc-2026-12-27.zip",
+        "archive_sha256": "d3dfa0e4e0fb8bc144ad75e74e82813a50113553342ee61da1dfcfe4128341f7",
+        "archive_bytes": 1920920,
+        "provenance_source_url": "https://docs.google.com/document/d/14OyaoHUyf0JSr3aOb-teJpUipz_OIQ4W6np-3Xc-c5I/edit",
+        "retained_source_sha256": "686f466b780ca45f76f522b0277a9f952873f0a8e378a1c2e60eb7c10878612e"
+      },
+      "records": {
+        "file": "image/empty-records.csv",
+        "columns": [
+          "machine_id",
+          "inspection_id",
+          "inspection_date",
+          "review_date",
+          "review_due",
+          "cycle_duration_seconds",
+          "cycle_duration_min_seconds",
+          "cycle_duration_max_seconds",
+          "spin_duration_seconds",
+          "spin_duration_min_seconds",
+          "spin_duration_max_seconds",
+          "wash_temperature_millic",
+          "wash_temperature_min_millic",
+          "wash_temperature_max_millic",
+          "instrument_id",
+          "calibration_expiry",
+          "operator_id",
+          "reviewer_id",
+          "independent_review",
+          "door_seal_integrity_checked",
+          "detergent_traceability_evidence_checked",
+          "dry_load_mass_grams",
+          "dry_load_mass_min_grams",
+          "dry_load_mass_max_grams",
+          "detergent_batch_id",
+          "rated_dry_capacity_grams"
+        ],
+        "sample": {
+          "machine_id": "machine1",
+          "inspection_id": "inspection1",
+          "inspection_date": "2026-12-20",
+          "review_date": "2026-12-21",
+          "review_due": "2026-12-25",
+          "cycle_duration_seconds": "120",
+          "cycle_duration_min_seconds": "100",
+          "cycle_duration_max_seconds": "140",
+          "spin_duration_seconds": "20",
+          "spin_duration_min_seconds": "15",
+          "spin_duration_max_seconds": "25",
+          "wash_temperature_millic": "60000",
+          "wash_temperature_min_millic": "55000",
+          "wash_temperature_max_millic": "65000",
+          "instrument_id": "meter1",
+          "calibration_expiry": "2027-01-01",
+          "operator_id": "op1",
+          "reviewer_id": "review1",
+          "independent_review": "pass",
+          "door_seal_integrity_checked": "pass",
+          "detergent_traceability_evidence_checked": "pass",
+          "dry_load_mass_grams": "18000",
+          "dry_load_mass_min_grams": "10000",
+          "dry_load_mass_max_grams": "20000",
+          "detergent_batch_id": "batch123",
+          "rated_dry_capacity_grams": "25000"
+        }
+      },
+      "industry_controls": {
+        "file": "mapping/industry-controls.csv",
+        "sha256": "7e26c647285e5308e086fd3721639282a5371f9df748670a6026099268d287a3",
+        "controls": [
+          {
+            "industry_field": "policy_id",
+            "fixed_value_json": "\"laundryqa-audit-v1\"",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "maximum_input_bytes",
+            "fixed_value_json": "2097152",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "maximum_records",
+            "fixed_value_json": "10000",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_unique_inspection_ids",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_valid_identifiers",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_valid_review_window",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_cycle_duration_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_spin_duration_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_wash_temperature_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_instrument_reference",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_calibration_valid_on_inspection_date",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_distinct_reviewer",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_independent_review_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "empty_input_action",
+            "fixed_value_json": "\"review_required\"",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "automatic_release",
+            "fixed_value_json": "false",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_door_seal_integrity_inspection_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_detergent_traceability_evidence_check_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_dry_load_mass_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_detergent_batch_id",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_spin_not_greater_than_cycle",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_load_not_greater_than_rated_capacity",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          }
+        ]
+      },
+      "note": "The template's own README says its industry controls are design choices, not a claim of compliance with any standard."
+    },
+    {
+      "id": "commercial-greenhouse-irrigation",
+      "title": "Commercial greenhouse irrigation evidence audit",
+      "industry": "Horticulture",
+      "summary": "Offline batch evidence auditor for commercial greenhouse and controlled-environment agriculture teams. Validates submitted irrigation zone records, delivered and drained water volumes, substrate pH, solution electrical conductivity (EC), emitter inspection, nutrient batch traceability and independent review. Does not control irrigation, diagnose crop conditions or authorize automated dosing or release.",
+      "source": {
+        "kind": "google_drive",
+        "folder": "3tched-Agent-Schemas",
+        "drive_file_id": "1lFnt0XUbjxYIhdS4-9dcQbDYjPh96ATa",
+        "archive": "commercial-greenhouse-irrigation-oci-lxc-2026-12-27.zip",
+        "archive_sha256": "cf45825dfc77496065114ce8b4e9085a5ae8f612001a8435df9da3a2622a4b66",
+        "archive_bytes": 1928986,
+        "provenance_source_url": "https://docs.google.com/document/d/14OyaoHUyf0JSr3aOb-teJpUipz_OIQ4W6np-3Xc-c5I/edit",
+        "retained_source_sha256": "686f466b780ca45f76f522b0277a9f952873f0a8e378a1c2e60eb7c10878612e"
+      },
+      "records": {
+        "file": "image/empty-records.csv",
+        "columns": [
+          "zone_id",
+          "inspection_id",
+          "inspection_date",
+          "review_date",
+          "review_due",
+          "delivered_volume_ml",
+          "delivered_volume_min_ml",
+          "delivered_volume_max_ml",
+          "drainage_volume_ml",
+          "drainage_volume_min_ml",
+          "drainage_volume_max_ml",
+          "substrate_ph_milli",
+          "substrate_ph_min_milli",
+          "substrate_ph_max_milli",
+          "instrument_id",
+          "calibration_expiry",
+          "operator_id",
+          "reviewer_id",
+          "independent_review",
+          "emitter_integrity_checked",
+          "nutrient_traceability_evidence_checked",
+          "solution_ec_us_cm",
+          "solution_ec_min_us_cm",
+          "solution_ec_max_us_cm",
+          "nutrient_batch_id"
+        ],
+        "sample": {
+          "zone_id": "zone1",
+          "inspection_id": "inspection1",
+          "inspection_date": "2026-12-20",
+          "review_date": "2026-12-21",
+          "review_due": "2026-12-25",
+          "delivered_volume_ml": "50000",
+          "delivered_volume_min_ml": "48000",
+          "delivered_volume_max_ml": "52000",
+          "drainage_volume_ml": "25000",
+          "drainage_volume_min_ml": "24900",
+          "drainage_volume_max_ml": "25100",
+          "substrate_ph_milli": "6500",
+          "substrate_ph_min_milli": "5500",
+          "substrate_ph_max_milli": "7000",
+          "instrument_id": "meter1",
+          "calibration_expiry": "2027-01-01",
+          "operator_id": "op1",
+          "reviewer_id": "review1",
+          "independent_review": "pass",
+          "emitter_integrity_checked": "pass",
+          "nutrient_traceability_evidence_checked": "pass",
+          "solution_ec_us_cm": "1700",
+          "solution_ec_min_us_cm": "1000",
+          "solution_ec_max_us_cm": "2000",
+          "nutrient_batch_id": "batch123"
+        }
+      },
+      "industry_controls": {
+        "file": "mapping/industry-controls.csv",
+        "sha256": "cc3cfe18c893a6ae5f01a3ca95cf733136dc5e6dce927b73b889edf24268fdd7",
+        "controls": [
+          {
+            "industry_field": "policy_id",
+            "fixed_value_json": "\"greenqa-audit-v1\"",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "maximum_input_bytes",
+            "fixed_value_json": "2097152",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "maximum_records",
+            "fixed_value_json": "10000",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_unique_inspection_ids",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_valid_identifiers",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_valid_review_window",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_delivered_volume_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_drainage_volume_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_substrate_ph_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_instrument_reference",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_calibration_valid_on_inspection_date",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_distinct_reviewer",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_independent_review_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "empty_input_action",
+            "fixed_value_json": "\"review_required\"",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "automatic_release",
+            "fixed_value_json": "false",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_emitter_integrity_inspection_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_nutrient_traceability_evidence_check_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_solution_ec_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_nutrient_batch_id",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_drainage_not_greater_than_delivery",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          }
+        ]
+      },
+      "note": "The template's own README says its industry controls are design choices, not a claim of compliance with any standard."
+    },
+    {
+      "id": "refrigerated-freight-monitoring",
+      "title": "Refrigerated freight monitoring",
+      "industry": "Cold-chain logistics",
+      "summary": "Offline evidence auditor for refrigerated freight shipments. Reviews declared journey coverage, measured minimum/mean/maximum cargo temperatures, door seal checks, calibration and independent review. Does not control refrigeration or release freight.",
+      "source": {
+        "kind": "google_drive",
+        "folder": "3tched-Agent-Schemas",
+        "drive_file_id": "1uo1vWtpg8RcZw1eukGCSebFq8WAmdfBo",
+        "archive": "refrigerated-freight-monitoring-oci-lxc-2026-12-28.zip",
+        "archive_sha256": "bc6e4ce9106623641c3aded92772c329502ad69dcb25b28fa6ca144dce2e8483",
+        "archive_bytes": 1926529,
+        "provenance_source_url": "https://docs.google.com/document/d/14OyaoHUyf0JSr3aOb-teJpUipz_OIQ4W6np-3Xc-c5I/edit",
+        "retained_source_sha256": "686f466b780ca45f76f522b0277a9f952873f0a8e378a1c2e60eb7c10878612e"
+      },
+      "records": {
+        "file": "image/empty-records.csv",
+        "columns": [
+          "shipment_id",
+          "inspection_id",
+          "inspection_date",
+          "review_date",
+          "review_due",
+          "trip_duration_seconds",
+          "trip_duration_min_seconds",
+          "trip_duration_max_seconds",
+          "missing_data_duration_seconds",
+          "missing_data_duration_min_seconds",
+          "missing_data_duration_max_seconds",
+          "mean_cargo_temperature_millic",
+          "mean_cargo_temperature_min_millic",
+          "mean_cargo_temperature_max_millic",
+          "instrument_id",
+          "calibration_expiry",
+          "operator_id",
+          "reviewer_id",
+          "independent_review",
+          "door_seal_checked",
+          "logger_export_integrity_evidence_checked",
+          "minimum_cargo_temperature_millic",
+          "minimum_cargo_temperature_min_millic",
+          "minimum_cargo_temperature_max_millic",
+          "logger_export_id",
+          "maximum_cargo_temperature_millic"
+        ],
+        "sample": {
+          "shipment_id": "shipment1",
+          "inspection_id": "inspection1",
+          "inspection_date": "2026-12-20",
+          "review_date": "2026-12-21",
+          "review_due": "2026-12-25",
+          "trip_duration_seconds": "43200",
+          "trip_duration_min_seconds": "43200",
+          "trip_duration_max_seconds": "43200",
+          "missing_data_duration_seconds": "0",
+          "missing_data_duration_min_seconds": "0",
+          "missing_data_duration_max_seconds": "0",
+          "mean_cargo_temperature_millic": "3000",
+          "mean_cargo_temperature_min_millic": "0",
+          "mean_cargo_temperature_max_millic": "5000",
+          "instrument_id": "logger1",
+          "calibration_expiry": "2027-01-01",
+          "operator_id": "op1",
+          "reviewer_id": "review1",
+          "independent_review": "pass",
+          "door_seal_checked": "pass",
+          "logger_export_integrity_evidence_checked": "pass",
+          "minimum_cargo_temperature_millic": "1000",
+          "minimum_cargo_temperature_min_millic": "0",
+          "minimum_cargo_temperature_max_millic": "5000",
+          "logger_export_id": "export123",
+          "maximum_cargo_temperature_millic": "4500"
+        }
+      },
+      "industry_controls": {
+        "file": "mapping/industry-controls.csv",
+        "sha256": "35f428783f667e5a07176732c754c271fdd00da017b0cf407e3490a87f97b0a8",
+        "controls": [
+          {
+            "industry_field": "policy_id",
+            "fixed_value_json": "\"freightqa-audit-v1\"",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "maximum_input_bytes",
+            "fixed_value_json": "2097152",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "maximum_records",
+            "fixed_value_json": "10000",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_unique_inspection_ids",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_valid_identifiers",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_valid_review_window",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_trip_duration_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_zero_missing_data",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_mean_cargo_temperature_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_instrument_reference",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_calibration_valid_on_inspection_date",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_distinct_reviewer",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_independent_review_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "empty_input_action",
+            "fixed_value_json": "\"review_required\"",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "automatic_release",
+            "fixed_value_json": "false",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_door_seal_inspection_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_logger_export_integrity_evidence_check_pass",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_minimum_cargo_temperature_within_declared_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_logger_export_id",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_missing_data_not_greater_than_trip",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          },
+          {
+            "industry_field": "require_temperature_extrema_consistent_with_mean_and_bounds",
+            "fixed_value_json": "true",
+            "implementation": "app/main.go; schemas"
+          }
+        ]
+      },
+      "note": "The template's own README says its industry controls are design choices, not a claim of compliance with any standard."
+    },
+    {
+      "id": "museum-digitization",
+      "title": "Museum collection digitization",
+      "industry": "Museum and archive",
+      "summary": "Release candidate for a single-purpose, offline evidence audit container. A museum digitization team exports a CSV of collection asset capture and review evidence; the application reports findings, never alters assets, never publishes and never authorizes publication. It has no network or external application runtime dependencies. This is not a collection-management system or a legal rights determination.",
+      "source": {
+        "kind": "google_drive",
+        "folder": "3tched-Agent-Schemas",
+        "drive_file_id": "1ZA3AqZhzibVqtlVaiA3gw4bMhYLwj0Du",
+        "archive": "museum-digitization-oci-lxc-2026-12-26.zip",
+        "archive_sha256": "2dc6e3dbf15eb607d8ebb746c4612ed1a1570e8db2ec4ff58dfabbcab3c5cefa",
+        "archive_bytes": 1908489,
+        "provenance_source_url": "https://docs.google.com/document/d/14OyaoHUyf0JSr3aOb-teJpUipz_OIQ4W6np-3Xc-c5I/edit",
+        "retained_source_sha256": "686f466b780ca45f76f522b0277a9f952873f0a8e378a1c2e60eb7c10878612e"
+      },
+      "records": {
+        "file": "image/empty-records.csv",
+        "columns": [
+          "accession_id",
+          "asset_id",
+          "capture_date",
+          "verification_date",
+          "expected_sha256",
+          "observed_sha256",
+          "master_format",
+          "expected_pages",
+          "captured_pages",
+          "quality_review",
+          "metadata_review",
+          "rights_status",
+          "rights_evidence_id",
+          "custody_evidence_id"
+        ],
+        "sample": {
+          "accession_id": "M-001",
+          "asset_id": "A-001",
+          "capture_date": "2026-12-01",
+          "verification_date": "2026-12-02",
+          "expected_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "master_format": "image/tiff",
+          "expected_pages": "2",
+          "captured_pages": "2",
+          "quality_review": "pass",
+          "metadata_review": "pass",
+          "rights_status": "cleared",
+          "rights_evidence_id": "R-001",
+          "custody_evidence_id": "C-001"
+        }
+      },
+      "industry_controls": {
+        "file": "mapping/industry-controls.csv",
+        "sha256": "c70e9b99ff4a89886d0ef2f70a45a9b78c1f7df69e59a3d8c7c9ed6438b6a6aa",
+        "controls": [
+          {
+            "industry_field": "policy_id",
+            "fixed_value_json": "\"archiveqa-audit-v1\"",
+            "application_enforcement": "Report policy identifier",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "maximum_input_bytes",
+            "fixed_value_json": "2097152",
+            "application_enforcement": "LimitReader cap; malformed input rejected",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "maximum_records",
+            "fixed_value_json": "10000",
+            "application_enforcement": "Record count cap",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "require_unique_asset_ids",
+            "fixed_value_json": "true",
+            "application_enforcement": "Duplicate asset_id flags review",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "require_valid_accession_and_asset_ids",
+            "fixed_value_json": "true",
+            "application_enforcement": "Bounded identifier regex",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "require_capture_before_or_on_verification_date",
+            "fixed_value_json": "true",
+            "application_enforcement": "Parse dates, capture <= verification",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "require_sha256_evidence_match",
+            "fixed_value_json": "true",
+            "application_enforcement": "Validate and compare two reported hashes; does not hash actual master files",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "allowed_master_formats",
+            "fixed_value_json": "[\"image/tiff\", \"image/png\", \"application/pdf\"]",
+            "application_enforcement": "Exact MIME labels only, not content sniffing",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "require_matching_page_counts",
+            "fixed_value_json": "true",
+            "application_enforcement": "Positive canonical integers, equal counts",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "require_quality_review_pass",
+            "fixed_value_json": "true",
+            "application_enforcement": "Submitted review must equal pass",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "require_metadata_review_pass",
+            "fixed_value_json": "true",
+            "application_enforcement": "Submitted review must equal pass",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "require_rights_clearance",
+            "fixed_value_json": "true",
+            "application_enforcement": "Submitted rights status must equal cleared",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "require_rights_evidence_id",
+            "fixed_value_json": "true",
+            "application_enforcement": "Require syntactically valid evidence reference",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "require_custody_evidence_id",
+            "fixed_value_json": "true",
+            "application_enforcement": "Require syntactically valid evidence reference",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "empty_input_action",
+            "fixed_value_json": "\"review_required\"",
+            "application_enforcement": "No records means review required",
+            "authority": "local design policy; not statutory"
+          },
+          {
+            "industry_field": "automatic_publication",
+            "fixed_value_json": "false",
+            "application_enforcement": "No publication code; always false",
+            "authority": "local design policy; not statutory"
+          }
+        ]
+      },
+      "note": "The template's own README says its industry controls are design choices, not a claim of compliance with any standard."
+    },
+    {
+      "id": "warehouse-pallet-inventory",
+      "title": "Warehouse Pallet Supply and Repair",
+      "industry": "Warehouse supply",
+      "summary": "Offline inspection evidence auditor for warehouse pallet inventory operations. Scope: pallet batch inspection and stock reconciliation. Excludes load capacity, structural integrity or fitness for transport. No automatic release.",
+      "source": {
+        "kind": "google_drive",
+        "folder": "3tched-Agent-Schemas",
+        "drive_file_id": "1q5EwSW2jmTed2wtNzUQHGF_z7bfsp_FP",
+        "archive": "warehouse-pallet-inventory-oci-lxc-2026-12-26.zip",
+        "archive_sha256": "cb709b546bfe7c2e2cbe310119326c6d3011aef2982d98f3db204b969ca2cffd",
+        "archive_bytes": 2002558,
+        "provenance_source_url": "https://docs.google.com/document/d/14OyaoHUyf0JSr3aOb-teJpUipz_OIQ4W6np-3Xc-c5I/edit",
+        "retained_source_sha256": "686f466b780ca45f76f522b0277a9f952873f0a8e378a1c2e60eb7c10878612e"
+      },
+      "records": {
+        "file": "image/empty-records.csv",
+        "columns": [
+          "inspection_id",
+          "pallet_batch_id",
+          "inspection_date",
+          "due_date",
+          "condition",
+          "evidence_sha256",
+          "expected_items",
+          "checked_items",
+          "unaccounted_items",
+          "rejected_items",
+          "accepted_items",
+          "supplier_lot_traceability_verified",
+          "approved_inspection_specification_verified",
+          "corrective_work_order_recorded",
+          "nonconforming_items",
+          "nonconforming_items_held",
+          "pallet_model_identity_verified",
+          "approved_pallet_specification_verified",
+          "pallet_deckboards_stringers_and_fasteners_check_verified",
+          "pallet_fork_openings_and_rack_compatibility_check_verified",
+          "pallet_moisture_contamination_and_label_check_verified",
+          "inventory_label_verified"
+        ],
+        "sample": {
+          "inspection_id": "I-1",
+          "pallet_batch_id": "B-1",
+          "inspection_date": "2026-12-05",
+          "due_date": "2026-12-05",
+          "condition": "pass",
+          "evidence_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "expected_items": "100",
+          "checked_items": "100",
+          "unaccounted_items": "0",
+          "rejected_items": "0",
+          "accepted_items": "100",
+          "supplier_lot_traceability_verified": "yes",
+          "approved_inspection_specification_verified": "yes",
+          "corrective_work_order_recorded": "no",
+          "nonconforming_items": "0",
+          "nonconforming_items_held": "no",
+          "pallet_model_identity_verified": "yes",
+          "approved_pallet_specification_verified": "yes",
+          "pallet_deckboards_stringers_and_fasteners_check_verified": "yes",
+          "pallet_fork_openings_and_rack_compatibility_check_verified": "yes",
+          "pallet_moisture_contamination_and_label_check_verified": "yes",
+          "inventory_label_verified": "yes"
+        }
+      },
+      "industry_controls": {
+        "file": "mapping/industry-controls.csv",
+        "sha256": "4bdd19c7bba3611c73d02213ab7ebcd32526da7e8eeb93269656593532dbce45",
+        "controls": [
+          {
+            "control_id": "PALLETQA-01",
+            "policy_property": "policy_id",
+            "fixed_value": "\"palletqa-audit-v1\"",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-02",
+            "policy_property": "maximum_input_bytes",
+            "fixed_value": "2097152",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-03",
+            "policy_property": "maximum_records",
+            "fixed_value": "10000",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-04",
+            "policy_property": "date_format",
+            "fixed_value": "\"YYYY-MM-DD\"",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-05",
+            "policy_property": "require_unique_inspection_ids",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-06",
+            "policy_property": "require_unique_evidence_digests",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-07",
+            "policy_property": "flag_late_inspection",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-08",
+            "policy_property": "flag_failed_or_unknown_condition",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-09",
+            "policy_property": "require_inspection_evidence",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-10",
+            "policy_property": "empty_input_action",
+            "fixed_value": "\"review_required\"",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-11",
+            "policy_property": "automatic_pallet_release",
+            "fixed_value": "false",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-12",
+            "policy_property": "maximum_item_count",
+            "fixed_value": "100000",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-13",
+            "policy_property": "require_unique_pallet_batch_ids",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-14",
+            "policy_property": "flag_incomplete_inspection_coverage",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-15",
+            "policy_property": "flag_unaccounted_items",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-16",
+            "policy_property": "flag_rejected_items",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-17",
+            "policy_property": "require_item_disposition_balance",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-18",
+            "policy_property": "require_consistent_counts",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-19",
+            "policy_property": "flag_supplier_lot_traceability_verification_missing",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-20",
+            "policy_property": "flag_approved_inspection_specification_verification_missing",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-21",
+            "policy_property": "flag_rejected_items_without_corrective_work_order",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-22",
+            "policy_property": "require_nonconforming_item_count_within_rejected",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-23",
+            "policy_property": "flag_nonconforming_items",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-24",
+            "policy_property": "flag_missing_segregation_verification",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-25",
+            "policy_property": "flag_pallet_model_identity_verification_missing",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-26",
+            "policy_property": "flag_approved_pallet_specification_verification_missing",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-27",
+            "policy_property": "flag_pallet_deckboards_stringers_and_fasteners_check_verification_missing",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-28",
+            "policy_property": "flag_pallet_fork_openings_and_rack_compatibility_check_verification_missing",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-29",
+            "policy_property": "flag_pallet_moisture_contamination_and_label_check_verification_missing",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          },
+          {
+            "control_id": "PALLETQA-30",
+            "policy_property": "flag_inventory_label_verification_missing",
+            "fixed_value": "true",
+            "implementation": "app/main.go; fixed by both schemas"
+          }
+        ]
+      },
+      "note": "The template's own README says its industry controls are design choices, not a claim of compliance with any standard."
+    },
+    {
+      "id": "calibration-lab-audit",
+      "title": "Calibration laboratory instrument evidence audit",
+      "industry": "Calibration laboratory",
+      "summary": "Release 1.0.0 — 2026-12-02 — Linux AMD64. Production-oriented release candidate, not a certified calibration or accreditation system.",
+      "source": {
+        "kind": "google_drive",
+        "folder": "3tched-Agent-Schemas",
+        "drive_file_id": "1OeGtB_uVlX71caB6ShbjebOAmgkJoGtQ",
+        "archive": "calibration-lab-audit-oci-lxc-2026-12-02.zip",
+        "archive_sha256": "127df94d36c5d1966da1fb6219e0eb3d1f51d08c9fc2e17b7a0ab773dc84cc0a",
+        "archive_bytes": 1923023,
+        "provenance_source_url": "https://docs.google.com/document/d/14OyaoHUyf0JSr3aOb-teJpUipz_OIQ4W6np-3Xc-c5I/edit",
+        "retained_source_sha256": "686f466b780ca45f76f522b0277a9f952873f0a8e378a1c2e60eb7c10878612e"
+      },
+      "records": {
+        "file": "image/empty-records.csv",
+        "columns": [
+          "instrument_id",
+          "expected_procedure",
+          "observed_procedure",
+          "calibrated_on",
+          "due_on",
+          "assessed_on",
+          "result",
+          "held",
+          "certificate_sha256",
+          "custody_sha256"
+        ],
+        "sample": {
+          "instrument_id": "I-001",
+          "expected_procedure": "P2",
+          "observed_procedure": "P2",
+          "calibrated_on": "2026-01-01",
+          "due_on": "2027-01-01",
+          "assessed_on": "2026-12-02",
+          "result": "pass",
+          "held": "false",
+          "certificate_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "custody_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "industry_controls": {
+        "file": "mapping/industry-controls.csv",
+        "sha256": "475e442f9cbabbbfdc9501fa05504b2b091ed17b08085d23c57a368aeac1bcb9",
+        "controls": [
+          {
+            "control_id": "CAL-01",
+            "policy_property": "policy_id",
+            "required_value": "\"calibration-audit-v1\"",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-02",
+            "policy_property": "maximum_input_bytes",
+            "required_value": "2097152",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-03",
+            "policy_property": "maximum_records",
+            "required_value": "10000",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-04",
+            "policy_property": "require_unique_instrument_ids",
+            "required_value": "true",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-05",
+            "policy_property": "require_procedure_match",
+            "required_value": "true",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-06",
+            "policy_property": "require_valid_calibration_dates",
+            "required_value": "true",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-07",
+            "policy_property": "require_passing_result",
+            "required_value": "true",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-08",
+            "policy_property": "flag_held_instruments",
+            "required_value": "true",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-09",
+            "policy_property": "require_certificate_evidence",
+            "required_value": "true",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-10",
+            "policy_property": "require_custody_evidence",
+            "required_value": "true",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-11",
+            "policy_property": "require_unique_certificate_digests",
+            "required_value": "true",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-12",
+            "policy_property": "empty_input_action",
+            "required_value": "\"review_required\"",
+            "enforcement": "manifest const; compiled audit policy"
+          },
+          {
+            "control_id": "CAL-13",
+            "policy_property": "release_authorization",
+            "required_value": "false",
+            "enforcement": "manifest const; compiled audit policy"
+          }
+        ]
+      },
+      "note": "The template's own README says its industry controls are design choices, not a claim of compliance with any standard."
+    }
+  ]
+}

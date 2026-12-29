@@ -1,0 +1,12 @@
+:root { --ink: #111111; --muted: #6B7280; }
+body { margin: 0; background: #FAFAF8; color: var(--ink); font-family: "IBM Plex Serif", Georgia, serif; }
+header, main { max-width: 64rem; margin: 0 auto; padding: 1rem 1.5rem; }
+section { border-top: 1px solid #ddd; padding-top: 0.5rem; margin-top: 1rem; }
+button, select, input { font: inherit; margin: 0.25rem 0.5rem 0.25rem 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { border-bottom: 1px solid #e3e3e3; text-align: left; padding: 0.3rem 0.4rem; vertical-align: top; }
+td.pass { color: #166534; font-weight: 600; }
+td.fail { color: #991b1b; font-weight: 600; }
+pre { background: #f1f1ee; padding: 0.6rem; overflow-x: auto; font-size: 0.8rem; white-space: pre-wrap; }
+code, pre, td.detail { font-family: "JetBrains Mono", "IBM Plex Mono", monospace; }
+.private { color: #92400e; }

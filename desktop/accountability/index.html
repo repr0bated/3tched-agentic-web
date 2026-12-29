@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' http://127.0.0.1:* http://localhost:*; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compliant CMS and dual-chain proof</title>
+  <link rel="stylesheet" href="accountability.css">
+  <script type="module" src="accountability.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Compliant CMS, hired and proven on two chains</h1>
+    <p>Pick a business template, generate its compliant CMS, and check the delivery on both records: 3tched's private receipt chain and the public commitments in EtchedAnchor, HireContract and EtchedRecord. Read-only. No wallet, no gas, no sign-in.</p>
+  </header>
+  <main>
+    <section aria-labelledby="cms-heading">
+      <h2 id="cms-heading">1. Generate a compliant business CMS</h2>
+      <p>Templates come from the Google Drive folder <code>3tched-Agent-Schemas</code>. The generator writes the native CMS plugin's typed <code>BusinessDefinition</code>, the CozoScript that stores it, and the schema-rendered UI a subsidiary shows by default.</p>
+      <label for="template">Business template</label>
+      <select id="template"></select>
+      <button id="generate" type="button">Generate CMS</button>
+      <p id="cms-status" role="status"></p>
+      <div id="cms-result"></div>
+    </section>
+    <section aria-labelledby="proof-heading">
+      <h2 id="proof-heading">2. Dual-chain proof of the hire and delivery</h2>
+      <p id="proof-note"></p>
+      <button id="verify-offline" type="button">Verify offline from the receipt</button>
+      <label for="rpc">Live JSON-RPC (optional, read-only)</label>
+      <input id="rpc" type="url" placeholder="http://127.0.0.1:8545" size="32">
+      <button id="verify-live" type="button">Verify against live RPC</button>
+      <p id="proof-status" role="status"></p>
+      <table id="proof-checks"><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody></tbody></table>
+    </section>
+  </main>
+</body>
+</html>

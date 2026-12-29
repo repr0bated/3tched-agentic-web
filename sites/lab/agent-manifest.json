@@ -61,6 +61,6 @@
     "version": 1,
     "module": "./site-actions.js",
     "bridge": "./bridge/action-bridge.html",
-    "agentTools": ["get_identity", "chain_head", "quote_job", "book_job"]
+    "agentTools": ["get_identity", "chain_head", "quote_job", "book_job", "list_cms_templates", "generate_compliant_cms", "dual_chain_proof"]
   }
 }

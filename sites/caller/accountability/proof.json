@@ -1,0 +1,200 @@
+{
+  "v": "3tched-dual-chain/1",
+  "note": "Demo receipt. Private side: the lab test chain from vectors.json (fixed test seed, never a real identity). Public side: EtchedAnchor, HireContract and EtchedRecord deployed on a local anvil (chain 31337) with anvil's public dev accounts. The raw read results let any browser check both sides offline.",
+  "private": {
+    "chains": [
+      {
+        "principal": "lab",
+        "binding": {
+          "v": "3tched-perspective-binding/1",
+          "principal": "lab",
+          "wg_public_key": "q83vEjRWeJq83vEjRWeJq83vEjRWeJq83vEjRWeJq80=",
+          "perspective_key": "-VxqXf8DH6x7GmpUtmEMrrg7Offopmvhb_X6pKUR7S0",
+          "sig": "CJw2y7UgU3Nteq6dtqNC-l6k_V2VJx7eM01LDMrkJdXxaOEF5F7NZDDBYJfg3iRVCkwMwIJi37Le5F5iSd3PBw"
+        },
+        "events": [
+          {
+            "event_id": 1,
+            "event_hash": "9a8e5fcbb3c3c5f2dadf42ae87f94191a018322a9e72aa026ea459a18c96c3dd",
+            "canonical": "{\"actor_id\":\"lab\",\"capability_id\":null,\"decision\":\"allow\",\"deny_reason\":null,\"event_id\":1,\"input_payload\":{\"perspective_key\":\"-VxqXf8DH6x7GmpUtmEMrrg7Offopmvhb_X6pKUR7S0\",\"sig\":\"CJw2y7UgU3Nteq6dtqNC-l6k_V2VJx7eM01LDMrkJdXxaOEF5F7NZDDBYJfg3iRVCkwMwIJi37Le5F5iSd3PBw\",\"wg_public_key\":\"q83vEjRWeJq83vEjRWeJq83vEjRWeJq83vEjRWeJq80=\"},\"method_name\":null,\"op\":{\"custom\":\"bind\"},\"plugin_id\":\"perspective\",\"prev_hash\":\"11f1efd0825aa3c737ce7a3831438f918cc83545afbed69e69fddee7e6fd5811\",\"result_effective_hash\":null,\"schema_version\":\"1\",\"session_genesis\":null,\"session_id\":null,\"tags_touched\":[],\"target\":\"https://lab.example/lab_desk\",\"timestamp\":\"2026-12-09T06:21:44.862625213Z\"}"
+          },
+          {
+            "event_id": 2,
+            "event_hash": "a8e58dfdb7a3c09072e6bad7ea9b04f1c17b145cfbc23ae2174bfe7471400857",
+            "canonical": "{\"actor_id\":\"lab\",\"capability_id\":null,\"decision\":\"allow\",\"deny_reason\":null,\"event_id\":2,\"input_payload\":{\"network\":\"https://lab.example/lab_desk\",\"perspective_key\":\"-VxqXf8DH6x7GmpUtmEMrrg7Offopmvhb_X6pKUR7S0\",\"text_hash\":\"df34ded7e77f78260d8977bfc1c12320da1c4bcd422081ad6b81a2c1dbdff334\"},\"method_name\":null,\"op\":{\"custom\":\"speak\"},\"plugin_id\":\"perspective\",\"prev_hash\":\"9a8e5fcbb3c3c5f2dadf42ae87f94191a018322a9e72aa026ea459a18c96c3dd\",\"result_effective_hash\":null,\"schema_version\":\"1\",\"session_genesis\":null,\"session_id\":null,\"tags_touched\":[],\"target\":\"https://lab.example/lab_desk\",\"timestamp\":\"2026-12-09T06:21:44.863039601Z\"}"
+          },
+          {
+            "event_id": 3,
+            "event_hash": "8aa3667f7a8cdfeec6cd8928a40c39aa6371ea6fbafd9834ed4a5b360836afe3",
+            "canonical": "{\"actor_id\":\"lab\",\"capability_id\":null,\"decision\":\"allow\",\"deny_reason\":null,\"event_id\":3,\"input_payload\":{\"network\":\"https://lab.example/lab_desk\",\"perspective_key\":\"-VxqXf8DH6x7GmpUtmEMrrg7Offopmvhb_X6pKUR7S0\",\"text_hash\":\"20b8b5cd485b26abaf56ee929e5a4dcea27dccd5b23ae8b46265776646fbd897\"},\"method_name\":null,\"op\":{\"custom\":\"speak\"},\"plugin_id\":\"perspective\",\"prev_hash\":\"a8e58dfdb7a3c09072e6bad7ea9b04f1c17b145cfbc23ae2174bfe7471400857\",\"result_effective_hash\":null,\"schema_version\":\"1\",\"session_genesis\":null,\"session_id\":null,\"tags_touched\":[],\"target\":\"https://lab.example/lab_desk\",\"timestamp\":\"2026-12-09T06:21:44.870930071Z\"}"
+          },
+          {
+            "event_id": 4,
+            "event_hash": "bbe9eab6fd4b7b150ab84282359b1518d9f9981cf490a2467407950a5a6b3049",
+            "canonical": "{\"actor_id\":\"lab\",\"capability_id\":null,\"decision\":\"allow\",\"deny_reason\":null,\"event_id\":4,\"input_payload\":{\"network\":\"https://lab.example/lab_desk\",\"perspective_key\":\"-VxqXf8DH6x7GmpUtmEMrrg7Offopmvhb_X6pKUR7S0\",\"text_hash\":\"462fe36d6e1ccc41ec324a0041d3063bf28776c52bcd8a6aba4637911d773f01\"},\"method_name\":null,\"op\":{\"custom\":\"speak\"},\"plugin_id\":\"perspective\",\"prev_hash\":\"8aa3667f7a8cdfeec6cd8928a40c39aa6371ea6fbafd9834ed4a5b360836afe3\",\"result_effective_hash\":null,\"schema_version\":\"1\",\"session_genesis\":null,\"session_id\":null,\"tags_touched\":[],\"target\":\"https://lab.example/lab_desk\",\"timestamp\":\"2026-12-09T06:21:44.878515661Z\"}"
+          },
+          {
+            "event_id": 5,
+            "event_hash": "ced2b560a46fe4b8cf634e56e52443a2b8084e7feb4f180b0970668dc561a00a",
+            "canonical": "{\"actor_id\":\"lab\",\"capability_id\":null,\"decision\":\"allow\",\"deny_reason\":null,\"event_id\":5,\"input_payload\":{\"network\":\"https://lab.example/lab_desk\",\"perspective_key\":\"-VxqXf8DH6x7GmpUtmEMrrg7Offopmvhb_X6pKUR7S0\",\"text_hash\":\"389f82d71608fb45e5211904beb60e49bc74b50cb82b3a6e967159c040d3d2b9\"},\"method_name\":null,\"op\":{\"custom\":\"speak\"},\"plugin_id\":\"perspective\",\"prev_hash\":\"bbe9eab6fd4b7b150ab84282359b1518d9f9981cf490a2467407950a5a6b3049\",\"result_effective_hash\":null,\"schema_version\":\"1\",\"session_genesis\":null,\"session_id\":null,\"tags_touched\":[],\"target\":\"https://lab.example/lab_desk\",\"timestamp\":\"2026-12-09T06:21:44.886384065Z\"}"
+          },
+          {
+            "event_id": 6,
+            "event_hash": "e36631034e22f6c27114608dd047ad55077457fa63bc6c4de3478b947d4cb7cf",
+            "canonical": "{\"actor_id\":\"lab\",\"capability_id\":null,\"decision\":\"allow\",\"deny_reason\":null,\"event_id\":6,\"input_payload\":{\"network\":\"https://lab.example/lab_desk\",\"perspective_key\":\"-VxqXf8DH6x7GmpUtmEMrrg7Offopmvhb_X6pKUR7S0\",\"text_hash\":\"c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470\"},\"method_name\":null,\"op\":{\"custom\":\"speak\"},\"plugin_id\":\"perspective\",\"prev_hash\":\"ced2b560a46fe4b8cf634e56e52443a2b8084e7feb4f180b0970668dc561a00a\",\"result_effective_hash\":null,\"schema_version\":\"1\",\"session_genesis\":null,\"session_id\":null,\"tags_touched\":[],\"target\":\"https://lab.example/lab_desk\",\"timestamp\":\"2026-12-09T06:21:44.894267957Z\"}"
+          }
+        ]
+      }
+    ],
+    "statements": [
+      {
+        "kind": "answer",
+        "principal": "lab",
+        "text": "I am the Northgate Calibration Lab.",
+        "envelope": {
+          "v": "3tched-perspective/1",
+          "principal": "lab",
+          "perspective_key": "-VxqXf8DH6x7GmpUtmEMrrg7Offopmvhb_X6pKUR7S0",
+          "network": "https://lab.example/lab_desk",
+          "seq": 2,
+          "prev": "9a8e5fcbb3c3c5f2dadf42ae87f94191a018322a9e72aa026ea459a18c96c3dd",
+          "text_hash": "df34ded7e77f78260d8977bfc1c12320da1c4bcd422081ad6b81a2c1dbdff334",
+          "at": "2026-12-20T15:04:00Z",
+          "sig": "rrMy3pfl2jX_tomvFCpuQk3CEJTuuuVd0M_l50PAkE-CgPFp7gbb7x817elrQLRtPRiqmLs_sbpB3qVSG5lADg"
+        }
+      },
+      {
+        "kind": "quote",
+        "principal": "lab",
+        "text": "Quote: torque wrench calibration, 3 working days, 85.00 USD.",
+        "envelope": {
+          "v": "3tched-perspective/1",
+          "principal": "lab",
+          "perspective_key": "-VxqXf8DH6x7GmpUtmEMrrg7Offopmvhb_X6pKUR7S0",
+          "network": "https://lab.example/lab_desk",
+          "seq": 3,
+          "prev": "a8e58dfdb7a3c09072e6bad7ea9b04f1c17b145cfbc23ae2174bfe7471400857",
+          "text_hash": "20b8b5cd485b26abaf56ee929e5a4dcea27dccd5b23ae8b46265776646fbd897",
+          "at": "2026-12-20T15:04:01Z",
+          "sig": "Pv7mXXS1yAumJFvBJ4UoAmQuOoGnGVUsPk2TKTCSy_BEUWT0y8HxlbfZkr_CjTpUwW7CMD15y7MOVYP_8ckZAg"
+        }
+      }
+    ]
+  },
+  "link": {
+    "principal": "lab",
+    "head_seq": 6,
+    "work_seq": 3
+  },
+  "public": {
+    "chain_id": 31337,
+    "network": "local anvil (demo)",
+    "contracts": {
+      "anchor": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "hire": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+      "record": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0"
+    },
+    "anchor": {
+      "head": "0xe36631034e22f6c27114608dd047ad55077457fa63bc6c4de3478b947d4cb7cf"
+    },
+    "hire": {
+      "id": 1,
+      "terms": {
+        "version": "subsidiary.terms/1",
+        "task": "Calibrate 3 torque wrenches and deliver the calibration records.",
+        "client": "caller",
+        "provider": "lab",
+        "quote": "Quote: torque wrench calibration, 3 working days, 85.00 USD.",
+        "warranty_seconds": 604800,
+        "salt": "336174636865642d6167656e7469632d7765622d64656d6f2d686972652d3031"
+      },
+      "terms_hash": "0xf3e1bf1a785eb7f6063278beb3eb64e0b6b187b7b93e4ffdf91b02684c62d1e2",
+      "client": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "provider": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+    },
+    "record": {
+      "id": 1,
+      "bundle": {
+        "version": "subsidiary.record/1",
+        "root": "0x2106bc7b8d48de71ae96284e18fda36ada767951f68575f71198ce4c14feb397",
+        "fields": [
+          {
+            "path": "business",
+            "class": "public",
+            "value": "Solar photovoltaic module inspection",
+            "salt": "0x4072c14627867c5afa7007cd566c1dc323a4398cd392e433ee811ea4d2562783",
+            "proof": [
+              "0x448b9904bd8d285a813f044f2a33c8b63838f2a2174698ce8443b1d29ef152ca",
+              "0xbf25594bf4fdba85270a33fde5182492e6a009d65980d2652ec0651056b164dc",
+              "0x9826226f0de1598ed78763efeda061bd283a8475a3b54efb8544d31c5422107e"
+            ]
+          },
+          {
+            "path": "client.contact",
+            "class": "redacted",
+            "leaf": "0x448b9904bd8d285a813f044f2a33c8b63838f2a2174698ce8443b1d29ef152ca",
+            "proof": [
+              "0x6130af9029d31e9382a501f59d98a58060589b02d646400c5fca198bde9917a6",
+              "0xbf25594bf4fdba85270a33fde5182492e6a009d65980d2652ec0651056b164dc",
+              "0x9826226f0de1598ed78763efeda061bd283a8475a3b54efb8544d31c5422107e"
+            ]
+          },
+          {
+            "path": "cms.definition_sha256",
+            "class": "public",
+            "value": "43a2ee0a1595a5d9bbb76c338e3ca89a6e94bec22f4b282c01c033d5dc512e00",
+            "salt": "0x608d3d4120de65c61622d28901e08f587a4e3ccf000451c3501a85da1942bf60",
+            "proof": [
+              "0xd7655308c97bd512ab54d442991fd0976b6f4b4fbd671a9a82d87845b5d03d26",
+              "0x8b7479a4b9cb3e0227e310b34bbfc6708fa0733fa85b039dee2182f7103757a9",
+              "0x9826226f0de1598ed78763efeda061bd283a8475a3b54efb8544d31c5422107e"
+            ]
+          },
+          {
+            "path": "delivery.chain_head",
+            "class": "public",
+            "value": "e36631034e22f6c27114608dd047ad55077457fa63bc6c4de3478b947d4cb7cf",
+            "salt": "0x464bb362209f7246006c624b978df5b10f7830cbc295f2695cfba29dc719f128",
+            "proof": [
+              "0x93bfa75754c9720be1322c73910da3d69b00972b9283157b46bbc51519b5fea9",
+              "0x8b7479a4b9cb3e0227e310b34bbfc6708fa0733fa85b039dee2182f7103757a9",
+              "0x9826226f0de1598ed78763efeda061bd283a8475a3b54efb8544d31c5422107e"
+            ]
+          }
+        ],
+        "withheld": 1
+      },
+      "bundle_text": "{\"fields\":[{\"class\":\"public\",\"path\":\"business\",\"proof\":[\"0x448b9904bd8d285a813f044f2a33c8b63838f2a2174698ce8443b1d29ef152ca\",\"0xbf25594bf4fdba85270a33fde5182492e6a009d65980d2652ec0651056b164dc\",\"0x9826226f0de1598ed78763efeda061bd283a8475a3b54efb8544d31c5422107e\"],\"salt\":\"0x4072c14627867c5afa7007cd566c1dc323a4398cd392e433ee811ea4d2562783\",\"value\":\"Solar photovoltaic module inspection\"},{\"class\":\"redacted\",\"leaf\":\"0x448b9904bd8d285a813f044f2a33c8b63838f2a2174698ce8443b1d29ef152ca\",\"path\":\"client.contact\",\"proof\":[\"0x6130af9029d31e9382a501f59d98a58060589b02d646400c5fca198bde9917a6\",\"0xbf25594bf4fdba85270a33fde5182492e6a009d65980d2652ec0651056b164dc\",\"0x9826226f0de1598ed78763efeda061bd283a8475a3b54efb8544d31c5422107e\"]},{\"class\":\"public\",\"path\":\"cms.definition_sha256\",\"proof\":[\"0xd7655308c97bd512ab54d442991fd0976b6f4b4fbd671a9a82d87845b5d03d26\",\"0x8b7479a4b9cb3e0227e310b34bbfc6708fa0733fa85b039dee2182f7103757a9\",\"0x9826226f0de1598ed78763efeda061bd283a8475a3b54efb8544d31c5422107e\"],\"salt\":\"0x608d3d4120de65c61622d28901e08f587a4e3ccf000451c3501a85da1942bf60\",\"value\":\"43a2ee0a1595a5d9bbb76c338e3ca89a6e94bec22f4b282c01c033d5dc512e00\"},{\"class\":\"public\",\"path\":\"delivery.chain_head\",\"proof\":[\"0x93bfa75754c9720be1322c73910da3d69b00972b9283157b46bbc51519b5fea9\",\"0x8b7479a4b9cb3e0227e310b34bbfc6708fa0733fa85b039dee2182f7103757a9\",\"0x9826226f0de1598ed78763efeda061bd283a8475a3b54efb8544d31c5422107e\"],\"salt\":\"0x464bb362209f7246006c624b978df5b10f7830cbc295f2695cfba29dc719f128\",\"value\":\"e36631034e22f6c27114608dd047ad55077457fa63bc6c4de3478b947d4cb7cf\"}],\"root\":\"0x2106bc7b8d48de71ae96284e18fda36ada767951f68575f71198ce4c14feb397\",\"version\":\"subsidiary.record/1\",\"withheld\":1}",
+      "publish_tx": "0x64ddaa9f69d6b639bccefe47f4a76f7058c32247e7f852eecc008a179d153e78",
+      "block_number": 10,
+      "block_hash": "0x34624733f86e8689c991c8400ffecc6839878bd29ec281ce695fac9e981c42c6"
+    },
+    "reads": {
+      "isAnchored": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "anchorOf": "0x000000000000000000000000000000000000000000000000000000006b32eea00000000000000000000000003c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+      "getHire": "0x00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c80000000000000000000000003c44cdddb6a900fa2b585dd299e03d12fa4293bcf3e1bf1a785eb7f6063278beb3eb64e0b6b187b7b93e4ffdf91b02684c62d1e2e36631034e22f6c27114608dd047ad55077457fa63bc6c4de3478b947d4cb7cf0000000000000000000000000000000000000000000000000000000000093a80000000000000000000000000000000000000000000000000000000006b32eea0000000000000000000000000000000000000000000000000000000006b32eea0000000000000000000000000000000000000000000000000000000006b32eea0000000000000000000000000000000000000000000000000000000006b32eea1000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+      "hireAnchor": "0x0000000000000000000000005fbdb2315678afecb367f032d93f642f64180aa3",
+      "getRecord": "0x2106bc7b8d48de71ae96284e18fda36ada767951f68575f71198ce4c14feb397cd7173fba0901b161e649448ce31fa4b66eda418ed0aa7927e2d13c18ae0e05d0000000000000000000000003c44cdddb6a900fa2b585dd299e03d12fa4293bc000000000000000000000000000000000000000000000000000000006b32eea1000000000000000000000000000000000000000000000000000000000000000a",
+      "recordIdOf": "0x0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    "logs": {
+      "published": {
+        "address": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+        "topics": [
+          "0x6f9231fd89ed9a1f0c2d451ae8ce2549e67620b5895192f1681f18bd87aa468b",
+          "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "0x2106bc7b8d48de71ae96284e18fda36ada767951f68575f71198ce4c14feb397",
+          "0x0000000000000000000000003c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+        ],
+        "data": "0x000000000000000000000000000000000000000000000000000000006b32eea1000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000006927b226669656c6473223a5b7b22636c617373223a227075626c6963222c2270617468223a22627573696e657373222c2270726f6f66223a5b22307834343862393930346264386432383561383133663034346632613333633862363338333866326132313734363938636538343433623164323965663135326361222c22307862663235353934626634666462613835323730613333666465353138323439326536613030396436353938306432363532656330363531303536623136346463222c22307839383236323236663064653135393865643738373633656665646130363162643238336138343735613362353465666238353434643331633534323231303765225d2c2273616c74223a22307834303732633134363237383637633561666137303037636435363663316463333233613433393863643339326534333365653831316561346432353632373833222c2276616c7565223a22536f6c61722070686f746f766f6c74616963206d6f64756c6520696e7370656374696f6e227d2c7b22636c617373223a227265646163746564222c226c656166223a22307834343862393930346264386432383561383133663034346632613333633862363338333866326132313734363938636538343433623164323965663135326361222c2270617468223a22636c69656e742e636f6e74616374222c2270726f6f66223a5b22307836313330616639303239643331653933383261353031663539643938613538303630353839623032643634363430306335666361313938626465393931376136222c22307862663235353934626634666462613835323730613333666465353138323439326536613030396436353938306432363532656330363531303536623136346463222c22307839383236323236663064653135393865643738373633656665646130363162643238336138343735613362353465666238353434643331633534323231303765225d7d2c7b22636c617373223a227075626c6963222c2270617468223a22636d732e646566696e6974696f6e5f736861323536222c2270726f6f66223a5b22307864373635353330386339376264353132616235346434343239393166643039373662366634623466626436373161396138326438373834356235643033643236222c22307838623734373961346239636233653032323765333130623334626266633637303866613037333366613835623033396465653231383266373130333735376139222c22307839383236323236663064653135393865643738373633656665646130363162643238336138343735613362353465666238353434643331633534323231303765225d2c2273616c74223a22307836303864336434313230646536356336313632326432383930316530386635383761346533636366303030343531633335303161383564613139343262663630222c2276616c7565223a2234336132656530613135393561356439626262373663333338653363613839613665393462656332326634623238326330316330333364356463353132653030227d2c7b22636c617373223a227075626c6963222c2270617468223a2264656c69766572792e636861696e5f68656164222c2270726f6f66223a5b22307839336266613735373534633937323062653133323263373339313064613364363962303039373262393238333135376234366262633531353139623566656139222c22307838623734373961346239636233653032323765333130623334626266633637303866613037333366613835623033396465653231383266373130333735376139222c22307839383236323236663064653135393865643738373633656665646130363162643238336138343735613362353465666238353434643331633534323231303765225d2c2273616c74223a22307834363462623336323230396637323436303036633632346239373864663562313066373833306362633239356632363935636662613239646337313966313238222c2276616c7565223a2265333636333130333465323266366332373131343630386464303437616435353037373435376661363362633663346465333437386239343764346362376366227d5d2c22726f6f74223a22307832313036626337623864343864653731616539363238346531386664613336616461373637393531663638353735663731313938636534633134666562333937222c2276657273696f6e223a22737562736964696172792e7265636f72642f31222c227769746868656c64223a317d0000000000000000000000000000",
+        "blockHash": "0x34624733f86e8689c991c8400ffecc6839878bd29ec281ce695fac9e981c42c6",
+        "blockNumber": "0xa",
+        "blockTimestamp": "0x6b32eea1",
+        "transactionHash": "0x64ddaa9f69d6b639bccefe47f4a76f7058c32247e7f852eecc008a179d153e78",
+        "transactionIndex": "0x0",
+        "logIndex": "0x0",
+        "removed": false
+      }
+    }
+  }
+}

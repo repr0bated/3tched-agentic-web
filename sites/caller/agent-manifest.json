@@ -74,7 +74,10 @@
       "get_identity",
       "chain_head",
       "accept_quote",
-      "partners"
+      "partners",
+      "list_cms_templates",
+      "generate_compliant_cms",
+      "dual_chain_proof"
     ]
   }
 }

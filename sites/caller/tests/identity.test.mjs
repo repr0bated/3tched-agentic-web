@@ -78,7 +78,7 @@ class IdentitySiteTest {
     const loaded = await IdentitySiteTest.load();
     const registry = await IdentitySiteTest.registry();
     const catalog = registry.catalog({ base: BASE, network: NETWORK_NAME });
-    assert.deepEqual(catalog.map((e) => e.name), ["get_identity", "chain_head", "accept_quote", "partners"]);
+    assert.deepEqual(catalog.map((e) => e.name), ["get_identity", "chain_head", "accept_quote", "partners", "list_cms_templates", "generate_compliant_cms", "dual_chain_proof"]);
     assert.deepEqual(loaded.manifest.actions.agentTools, catalog.map((e) => e.name));
     assert.equal(catalog.find((e) => e.name === "accept_quote").effect, "irreversible");
     const bridge = await import("../bridge/bridge-actions.js");
